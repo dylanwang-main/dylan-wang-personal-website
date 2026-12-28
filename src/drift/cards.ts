@@ -4,7 +4,7 @@
  */
 import { ARCHIVE } from '../content/archive';
 import { CONTENT } from '../content/content';
-import { LAB } from '../content/lab';
+import { PROJECTS } from '../content/projects';
 import { SECTIONS } from '../content/site';
 import type { Media, SectionId } from '../content/types';
 import { WORK } from '../content/work';
@@ -36,11 +36,11 @@ export function buildDriftCards(): DriftCard[] {
       href: `/content/${c.slug}`,
       media: c.cover,
     })),
-    ...LAB.filter((l) => l.inDrift).map((l) => ({
-      id: `lab-${l.slug}`,
+    ...PROJECTS.filter((l) => l.inDrift).map((l) => ({
+      id: `project-${l.slug}`,
       title: l.title,
-      section: 'lab' as const,
-      href: `/lab#${l.slug}`,
+      section: 'projects' as const,
+      href: `/projects#${l.slug}`,
       media: l.cover,
     })),
     ...ARCHIVE.filter((a) => ARCHIVE_IN_DRIFT.includes(a.slug)).map((a) => ({

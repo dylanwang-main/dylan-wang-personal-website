@@ -1,6 +1,6 @@
 # dylan-wang-personal-website
 
-The personal one. Not the résumé. Pictures floating in 3D on cream, looping forever as you scroll, and pages for Work, Content, Lab, Archive, About, and Now.
+The personal one. Not the résumé. Pictures floating in 3D on cream, looping forever as you scroll, and pages for Work, Content, Projects, Archive, About, and Now.
 
 ## Run it
 
@@ -20,7 +20,7 @@ Everything personal lives in `src/content/`. You should almost never need to tou
 | `site.ts` | Name, one-line intro, socials, email, the six sections, draft markers on/off |
 | `work.ts` | Work entries. Each starts with a question (`hook`), then a story in blocks |
 | `content.ts` | Videos and photos. Caption formula: place, date, what was happening, credit |
-| `lab.ts` | In-progress projects with growth stages: seedling, growing, evergreen, paused |
+| `projects.ts` | In-progress projects with growth stages: seedling, growing, evergreen, paused |
 | `archive.ts` | The numbered shelf. Status: using, retired, want. Numbers are assigned automatically |
 | `now.ts` | The /now page and the "currently" line on the home page. Update monthly |
 | `about.ts` | Origin story, chapters, house rules, the quiet "working on something?" line |
@@ -36,7 +36,7 @@ Every card shows a quiet abstract placeholder until you give it a real file. Dro
 
 ### Add something to the drift
 
-Set `inDrift: true` on a Work, Content, or Lab entry. It shows up in that section's room automatically. Archive, About, and Now cards are listed in `src/drift/cards.ts`.
+Set `inDrift: true` on a Work, Content, or Projects entry. It shows up in that section's room automatically. Archive, About, and Now cards are listed in `src/drift/cards.ts`.
 
 ## How the home page works
 

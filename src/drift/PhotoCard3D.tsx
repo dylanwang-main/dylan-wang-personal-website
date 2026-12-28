@@ -15,6 +15,8 @@ interface Props {
   placed: PlacedCard;
   /** Total Z distance of the repeating section loop */
   loopLen: number;
+  /** In the section you're on. Only these react to the pointer. */
+  active: boolean;
   /** Near the current section (wrapping around the loop), so its photo should be loaded */
   near: boolean;
   motion: Motion;
@@ -115,7 +117,7 @@ function usePhotoMaterial(motion: Motion, width: number, height: number, radius:
   return material;
 }
 
-export function PhotoCard3D({ placed, loopLen, near, motion, config, onHover, onOpen }: Props) {
+export function PhotoCard3D({ placed, loopLen, active, near, motion, config, onHover, onOpen }: Props) {
   const mesh = useRef<THREE.Mesh>(null);
   const relZRef = useRef(-config.focusDistance);
   const map = useCardTexture(placed, near);
@@ -141,7 +143,9 @@ export function PhotoCard3D({ placed, loopLen, near, motion, config, onHover, on
     // You can stop anywhere, so photos clear out before they grow big enough to cover the name or wash over the next room
     const ahead = -relZ;
     const frontFade = THREE.MathUtils.smoothstep(ahead, 8.2, 10.5);
-    const farFade = 1 - THREE.MathUtils.smoothstep(ahead, 26, 46);
+    // On phones the title sits right over the next section, so that section stays hidden until you head for it
+    const phone = state.size.width / state.size.height < 0.9;
+    const farFade = 1 - THREE.MathUtils.smoothstep(ahead, phone ? 20 : 26, phone ? 31 : 46);
     const depthFade = frontFade * farFade;
 
     // Cards appear one after another on first load, in place
@@ -152,10 +156,10 @@ export function PhotoCard3D({ placed, loopLen, near, motion, config, onHover, on
     mesh.current.visible = material.opacity > 0.01;
   });
 
-  // Any card clearly visible in front of the camera can be hovered or opened
+  // Photos from other sections show in the distance, but they don't react
   const isInteractive = () => {
     const ahead = -relZRef.current;
-    return ahead > 5 && ahead < 30 && material.opacity > 0.25;
+    return active && ahead > 5 && ahead < 30 && material.opacity > 0.25;
   };
 
   const over = (e: ThreeEvent<PointerEvent>) => {
@@ -176,6 +180,7 @@ export function PhotoCard3D({ placed, loopLen, near, motion, config, onHover, on
       position={[placed.x, placed.y, placed.z]}
       rotation={[0, placed.rotY, placed.rotZ]}
       onPointerOver={over}
+      onPointerMove={over}
       onPointerOut={() => onHover(false)}
       onClick={click}
     >

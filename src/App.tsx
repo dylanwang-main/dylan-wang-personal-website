@@ -8,7 +8,7 @@ import { PageShell } from './components/PageShell';
 import { AboutPage } from './pages/AboutPage';
 import { ArchivePage } from './pages/ArchivePage';
 import { ContentDetail, ContentPage } from './pages/ContentPages';
-import { LabPage } from './pages/LabPage';
+import { ProjectsPage } from './pages/ProjectsPage';
 import { ChangelogPage, ColophonPage, NotFound } from './pages/MetaPages';
 import { NowPage } from './pages/NowPage';
 import { WorkDetail, WorkPage } from './pages/WorkPages';
@@ -23,7 +23,7 @@ function Page({ path }: { path: string }) {
   if ((m = matchPath('/work/:slug', path))) return <WorkDetail slug={m.slug} />;
   if (path === '/content') return <ContentPage />;
   if ((m = matchPath('/content/:slug', path))) return <ContentDetail slug={m.slug} />;
-  if (path === '/lab') return <LabPage />;
+  if (path === '/projects') return <ProjectsPage />;
   if (path === '/archive') return <ArchivePage />;
   if (path === '/about') return <AboutPage />;
   if (path === '/now') return <NowPage />;
@@ -35,7 +35,7 @@ function Page({ path }: { path: string }) {
 /** Old or alternate URLs that should land somewhere useful */
 const REDIRECTS: Record<string, string> = {
   '/uses': '/archive#gear',
-  '/projects': '/work',
+  '/lab': '/projects',
   '/videos': '/content',
   '/contact': '/about#hello',
 };
@@ -61,7 +61,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (REDIRECTS[path]) navigate(REDIRECTS[path], { replace: true });
+    if (REDIRECTS[path]) navigate(REDIRECTS[path] + (REDIRECTS[path].includes('#') ? '' : window.location.hash), { replace: true });
   }, [path]);
 
   // Scroll to #hash targets on first load

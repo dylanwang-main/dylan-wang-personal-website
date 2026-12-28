@@ -184,7 +184,7 @@ function Scene({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl.domElement, config]);
 
-  useFrame((_, rawDelta) => {
+  useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 1 / 20);
     const m = motion.current!;
     m.intro += delta;
@@ -208,6 +208,9 @@ function Scene({
 
     const speed = (camera.position.z - before) / delta;
     const wanted = THREE.MathUtils.clamp(speed * config.bendAmount * (isTouch ? 0.5 : 1), -config.bendMax, config.bendMax);
+    // Photos slide under a still cursor while you scroll, so check again what it's over
+    if (!isTouch && Math.abs(speed) > 0.02) state.events.update?.();
+
     m.bend.value = THREE.MathUtils.damp(m.bend.value, wanted, config.bendDamping, delta);
 
     // Title belongs to the hovered card; on touch screens, to the active section's lead card
@@ -219,6 +222,8 @@ function Scene({
     title.current?.update(named, camera, size, Math.abs(speed) > 2.2 || m.intro < m.introHold + 0.8, loopLen);
   });
 
+  // Moving into another section lets go of whatever was hovered in the last one
+  useEffect(() => setHoveredId(null), [activeSection]);
   useEffect(() => {
     gl.domElement.style.cursor = hoveredId ? 'pointer' : '';
   }, [gl, hoveredId]);
@@ -235,6 +240,7 @@ function Scene({
             key={p.card.id}
             placed={p}
             loopLen={loopLen}
+            active={circDist === 0}
             near={circDist <= 1}
             motion={motion.current!}
             config={config}

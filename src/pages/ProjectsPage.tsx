@@ -4,9 +4,9 @@ import { useId, useRef, useState } from 'react';
 import { ButtonLink, DraftTag } from '../components/bits';
 import { MediaView } from '../components/MediaView';
 import { PageHeading } from '../components/PageShell';
-import { LAB, STAGE_LABEL } from '../content/lab';
+import { PROJECTS, STAGE_LABEL } from '../content/projects';
 import { sectionById } from '../content/site';
-import type { LabItem, Stage } from '../content/types';
+import type { ProjectItem, Stage } from '../content/types';
 import { usePageMeta, useReducedMotion, useSeen } from '../lib/hooks';
 
 const GROWN: Record<Stage, number> = { seedling: 0.12, growing: 0.55, evergreen: 1, paused: 0.35 };
@@ -25,7 +25,7 @@ function Growth({ stage }: { stage: Stage }) {
   );
 }
 
-function Entry({ item: l, delay }: { item: LabItem; delay: number }) {
+function Entry({ item: l, delay }: { item: ProjectItem; delay: number }) {
   const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
   const id = useId();
@@ -83,13 +83,13 @@ function Entry({ item: l, delay }: { item: LabItem; delay: number }) {
   );
 }
 
-export function LabPage() {
-  usePageMeta('Lab', sectionById('lab').blurb);
+export function ProjectsPage() {
+  usePageMeta('Projects', sectionById('projects').blurb);
   return (
     <>
-      <PageHeading title="Lab" />
+      <PageHeading title="Projects" />
       <ul className="wrap my-0 grid list-none items-start gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {LAB.map((l, i) => (
+        {PROJECTS.map((l, i) => (
           <Entry key={l.slug} item={l} delay={(i % 3) * 100} />
         ))}
       </ul>
