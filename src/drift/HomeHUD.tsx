@@ -8,7 +8,7 @@ export function HomeHUD({ section, isTouch, showHint }: { section?: SectionDef; 
     <div className="pointer-events-none absolute inset-0 z-10 select-none">
       <div className="absolute inset-x-0 top-0 flex items-start justify-between px-5 pt-5 sm:px-10 sm:pt-8">
         <h1 className="m-0 font-display text-2xl font-normal uppercase leading-none">
-          <Link to="/about" className="pointer-events-auto text-emerald">
+          <Link to="/about" className="pointer-events-auto -my-2.5 inline-flex min-h-11 items-center text-emerald">
             {site.name}
           </Link>
         </h1>

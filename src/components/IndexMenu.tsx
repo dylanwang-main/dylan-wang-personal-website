@@ -82,7 +82,7 @@ export function IndexMenu() {
         >
           <div className="wrap flex min-h-full flex-col pb-10">
             <div className="flex h-[72px] items-center justify-between">
-              <Link to="/" onClick={() => indexMenu.close()} className="font-display text-2xl uppercase leading-none">
+              <Link to="/" onClick={() => indexMenu.close()} className="inline-flex min-h-11 items-center font-display text-2xl uppercase leading-none">
                 {site.name}
               </Link>
               <button
@@ -119,7 +119,7 @@ export function IndexMenu() {
             <ul className="m-0 mt-8 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 text-base">
               {site.socials.map((s) => (
                 <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 text-ink-2 hover:text-ink">
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-ink-2 hover:text-ink">
                     {s.label}
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
