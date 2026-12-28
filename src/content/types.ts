@@ -38,8 +38,6 @@ export interface Media {
   aspect?: number;
   motif: ArtMotif;
   tone?: Tone;
-  /** Animate the placeholder art like a looping clip */
-  animated?: boolean;
   /** Caption formula: place, date, what was happening, credit */
   caption?: string;
 }

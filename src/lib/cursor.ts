@@ -1,12 +1,11 @@
 /**
  * Tiny store so the 3D scene (which has no DOM elements to hover) can tell the
- * custom cursor what it is over. DOM elements use data-cursor attributes instead.
+ * custom cursor what it is over. Links and buttons are picked up automatically.
  */
-export type CursorMode = 'default' | 'link' | 'view';
+export type CursorMode = 'default' | 'link';
 
 export interface CursorOverride {
   mode: CursorMode;
-  label?: string;
   caption?: string;
 }
 

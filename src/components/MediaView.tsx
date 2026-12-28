@@ -1,6 +1,6 @@
 /**
  * Shows a Media item: a real image or looping clip when `src` is set,
- * otherwise the generated print (animated if the media says so).
+ * otherwise the generated placeholder.
  */
 import { useEffect, useRef } from 'react';
 import type { Media } from '../content/types';
@@ -18,13 +18,6 @@ interface Props {
   aspect?: number;
 }
 
-/** Ivory prints would vanish on an ivory page, so there they switch to emerald. */
-function forGround(el: HTMLElement, media: Media): Media {
-  if ((media.tone ?? 'ivory') !== 'ivory') return media;
-  const paper = getComputedStyle(el).getPropertyValue('--color-paper').trim().toLowerCase();
-  return paper === '#f5f2e9' ? { ...media, tone: 'emerald' } : media;
-}
-
 export function ArtCanvas({
   media,
   res = 480,
@@ -35,40 +28,17 @@ export function ArtCanvas({
   aspect?: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const inView = useInView(ref);
-  const reduced = useReducedMotion();
   const a = aspect ?? media.aspect ?? 0.8;
   const m = aspect ? { ...media, aspect } : media;
 
-  // Static frame on mount and whenever inputs change
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
     c.width = res;
     c.height = Math.round(res / a);
-    drawArt(c, forGround(c, m), { t: 1.2 });
+    drawArt(c, m);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [media.alt, media.motif, media.tone, res, a]);
-
-  // Loop animated prints at ~24fps while on screen
-  useEffect(() => {
-    if (!media.animated || reduced || !inView) return;
-    const c = ref.current;
-    if (!c) return;
-    let raf = 0;
-    let last = 0;
-    const start = performance.now();
-    const art = forGround(c, m);
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (now - last < 41) return;
-      last = now;
-      drawArt(c, art, { t: 1.2 + (now - start) / 1000 });
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [media.animated, reduced, inView, res, a]);
 
   return (
     <canvas

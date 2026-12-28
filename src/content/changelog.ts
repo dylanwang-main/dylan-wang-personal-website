@@ -7,6 +7,16 @@ import { ChangelogEntry } from './types';
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-27',
+    version: '0.3',
+    title: 'Quieter',
+    notes: [
+      'Cream background, green in the lead, orange only as a small accent.',
+      'Pictures first. Most of the text moved inside the pages it belongs to.',
+      'Calmer 3D drift, and abstract placeholders instead of cartoons.',
+    ],
+  },
+  {
+    date: '2026-12-27',
     version: '0.2',
     title: 'New look, same drift',
     notes: [

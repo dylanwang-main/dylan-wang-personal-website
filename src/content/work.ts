@@ -18,9 +18,8 @@ export const WORK: WorkItem[] = [
     cover: {
       alt: 'Placeholder art: a dancer mid-turn',
       motif: 'dancer',
-      tone: 'orange',
+      tone: 'emerald',
       aspect: 0.8,
-      animated: true,
       caption: 'N10 Dance Studios, 2026, homepage background video',
     },
     links: [{ label: 'n10dancestudios.com', href: 'https://n10dancestudios.com' }],
@@ -48,7 +47,7 @@ export const WORK: WorkItem[] = [
         type: 'media',
         media: [
           { alt: 'Placeholder: schedule page', motif: 'grid', tone: 'emerald', aspect: 1.5, caption: 'Class schedule page, before and after' },
-          { alt: 'Placeholder: homepage video', motif: 'dancer', tone: 'ivory', aspect: 1.5, animated: true, caption: 'Homepage background loop' },
+          { alt: 'Placeholder: homepage video', motif: 'dancer', tone: 'ivory', aspect: 1.5, caption: 'Homepage background loop' },
         ],
       },
     ],
@@ -66,7 +65,7 @@ export const WORK: WorkItem[] = [
     cover: {
       alt: 'Placeholder art: a camera viewfinder',
       motif: 'viewfinder',
-      tone: 'emerald',
+      tone: 'ivory',
       aspect: 0.8,
       caption: 'Agency work, client shoots',
     },
@@ -105,7 +104,7 @@ export const WORK: WorkItem[] = [
     cover: {
       alt: 'Placeholder art: a browser window',
       motif: 'browser',
-      tone: 'ivory',
+      tone: 'emerald',
       aspect: 0.8,
       caption: 'Landing pages, 2026',
     },

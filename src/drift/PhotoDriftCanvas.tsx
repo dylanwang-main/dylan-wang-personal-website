@@ -15,7 +15,6 @@ import { navigate } from '../router';
 import { DriftCard, PlacedCard, bandCenter, layoutCards } from './cards';
 import type { DriftConfig } from './config';
 import { PhotoCard3D } from './PhotoCard3D';
-import { RoomWord } from './RoomWord';
 
 interface Props {
   cards: DriftCard[];
@@ -145,8 +144,7 @@ function Scene({ cards, activeSection, initialSection, onTravelSection, glideKey
   const onHover = (p: PlacedCard | null) => {
     setHoveredId(p?.card.id ?? null);
     if (!p) return setCursorOverride(null);
-    const s = SECTIONS.find((x) => x.id === p.card.section)!;
-    setCursorOverride({ mode: 'view', label: 'Open', caption: `${s.label}: ${p.card.title}` });
+    setCursorOverride({ mode: 'link', caption: p.card.title });
   };
 
   useEffect(() => () => setCursorOverride(null), []);
@@ -157,27 +155,14 @@ function Scene({ cards, activeSection, initialSection, onTravelSection, glideKey
     setCursorOverride(null);
   }, [activeSection]);
 
-  // How tall the view is at the depth where the section names stand
-  const wordViewH = 2 * Math.tan((config.cameraFov * Math.PI) / 360) * (config.focusDistance + config.bandDepth / 2 + 1.5);
-
   return (
     <group>
-      {SECTIONS.map((s, i) => (
-        <RoomWord
-          key={s.id}
-          text={s.label}
-          z={bandCenter(i, config) - config.bandDepth / 2 - 1.5}
-          viewW={wordViewH * (size.width / size.height)}
-          viewH={wordViewH}
-          active={s.id === activeSection}
-          introT={introT}
-        />
-      ))}
       {placed.map((p) => (
         <PhotoCard3D
           key={p.card.id}
           placed={p}
           active={p.card.section === activeSection}
+          passed={sectionIndex(p.card.section) < sectionIndex(activeSection)}
           hoveredId={hoveredId}
           introT={introT}
           config={config}
@@ -210,8 +195,8 @@ export default function PhotoDriftCanvas(props: Props) {
           fov: props.config.cameraFov, near: 0.1, far: 120 }}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl, scene }) => {
-          gl.setClearColor(0x004d35, 1);
-          scene.fog = new THREE.Fog(0x004d35, 22, 46);
+          gl.setClearColor(0xf5f2e9, 1);
+          scene.fog = new THREE.Fog(0xf5f2e9, 20, 52);
         }}
       >
         <Scene {...props} />

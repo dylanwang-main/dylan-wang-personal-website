@@ -3,9 +3,9 @@ import type { Block } from '../content/types';
 import { Draft } from './bits';
 import { MediaView } from './MediaView';
 
-export function Blocks({ blocks }: { blocks: Block[] }) {
+export function Blocks({ blocks, small }: { blocks: Block[]; small?: boolean }) {
   return (
-    <div className="prose-dw text-lg text-ink">
+    <div className={`prose-dw text-ink-2 ${small ? 'text-base' : 'text-lg'}`}>
       {blocks.map((b, i) => {
         switch (b.type) {
           case 'p':
@@ -16,18 +16,18 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case 'h':
             return (
-              <h2 key={i} className="t-sub mb-3 mt-10">
+              <h2 key={i} className="t-sub mb-3 mt-10 text-ink">
                 {b.text}
               </h2>
             );
           case 'quote':
             return (
-              <blockquote key={i} className="my-8 rounded-card bg-emerald p-6 text-ivory">
+              <blockquote key={i} className="my-10">
                 <p className="t-item">
                   <Draft on>{b.text}</Draft>
                 </p>
                 {b.cite && (
-                  <cite className="t-label not-italic text-ivory/80">
+                  <cite className="t-label not-italic text-ink-3">
                     {b.cite}
                   </cite>
                 )}

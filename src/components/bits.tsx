@@ -1,11 +1,9 @@
 /**
- * Small shared pieces: buttons, tags, filters, stage badges, draft markers.
+ * Small shared pieces: buttons, filters, facts, draft markers.
  */
-import { ArrowUpRight, LucideIcon, Pause, Repeat, Sprout, TreeDeciduous } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { ReactNode } from 'react';
-import { STAGE_LABEL } from '../content/lab';
 import { site } from '../content/site';
-import type { Stage } from '../content/types';
 import { Link } from '../router';
 
 /** Wraps copy that still needs Dylan's own words */
@@ -22,23 +20,20 @@ export function DraftTag({ on }: { on?: boolean }) {
   if (!on || !site.showDraftMarkers) return null;
   return (
     <span
-      className="t-label ml-3 inline-block rounded-full bg-orange px-2.5 py-0.5 align-middle font-sans normal-case text-orange-ink"
+      className="t-label ml-3 inline-block align-middle font-sans normal-case text-ink-3"
       title="Draft: rewrite this in your own words"
     >
+      <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-orange align-middle" />
       Draft
     </span>
   );
 }
 
-export function Tag({ children }: { children: ReactNode }) {
-  return <span className="t-label inline-block rounded-full border border-line px-3 py-1 text-ink-2">{children}</span>;
-}
-
 type Variant = 'solid' | 'outline';
 const PILL = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-medium transition-colors';
 const VARIANT: Record<Variant, string> = {
-  solid: 'bg-orange text-orange-ink hover:bg-ivory hover:text-emerald',
-  outline: 'border border-ink/50 text-ink hover:border-ink hover:bg-ink hover:text-paper',
+  solid: 'bg-emerald text-ivory hover:bg-emerald-deep',
+  outline: 'border border-line text-ink hover:border-ink',
 };
 export const pill = (v: Variant = 'solid') => `${PILL} ${VARIANT[v]}`;
 
@@ -58,7 +53,7 @@ export function ButtonLink({ to, variant, children }: { to: string; variant?: Va
   );
 }
 
-/** A row of pill toggles for filtering a list */
+/** A row of plain text toggles for filtering a list */
 export function FilterBar<T extends string>({
   label,
   options,
@@ -71,15 +66,15 @@ export function FilterBar<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-x-6 gap-y-1">
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
-            value === o.id ? 'border-emerald bg-emerald text-ivory' : 'border-line text-ink-2 hover:border-ink hover:text-ink'
+          className={`min-h-10 text-base font-medium transition-colors ${
+            value === o.id ? 'text-ink underline decoration-orange decoration-2 underline-offset-8' : 'text-ink-3 hover:text-ink'
           }`}
         >
           {o.label}
@@ -87,23 +82,6 @@ export function FilterBar<T extends string>({
         </button>
       ))}
     </div>
-  );
-}
-
-const STAGE_ICON: Record<Stage, LucideIcon> = {
-  seedling: Sprout,
-  growing: Repeat,
-  evergreen: TreeDeciduous,
-  paused: Pause,
-};
-
-export function StageBadge({ stage }: { stage: Stage }) {
-  const Icon = STAGE_ICON[stage];
-  return (
-    <span className={`t-label inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${stage === 'growing' ? 'bg-emerald text-ivory' : 'bg-paper-2 text-ink'}`}>
-      <Icon size={14} aria-hidden="true" />
-      {STAGE_LABEL[stage]}
-    </span>
   );
 }
 

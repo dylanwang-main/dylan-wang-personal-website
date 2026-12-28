@@ -23,7 +23,6 @@ export const LAB: LabItem[] = [
       motif: 'grid',
       tone: 'emerald',
       aspect: 0.8,
-      animated: true,
       caption: 'This site, v0.2, Dec 2026',
     },
     notes: [
@@ -31,7 +30,8 @@ export const LAB: LabItem[] = [
       'Prototyped the 3D drift in Google AI Studio, then rebuilt it properly in React Three Fiber.',
       'The bottom wheel took three tries. One scroll now moves exactly one section.',
       'v0.1: every section has a real page.',
-      'v0.2: the whole site moved to my brand system. Emerald, ivory, orange, and giant section names you fly through.',
+      'v0.2: the whole site moved to my brand system. Emerald, ivory, and orange.',
+      'v0.3: stripped it back. Cream, green, and pictures first.',
     ],
     next: 'Swap the placeholder art for real photos and clips.',
     links: [{ label: 'Changelog', href: '/changelog' }, { label: 'How it’s made', href: '/colophon' }],
@@ -71,7 +71,7 @@ export const LAB: LabItem[] = [
     cover: {
       alt: 'Placeholder art: a notebook sketch',
       motif: 'notebook',
-      tone: 'ivory',
+      tone: 'emerald',
       aspect: 0.8,
       caption: 'Huddle, first sketches',
     },
@@ -133,7 +133,7 @@ export const LAB: LabItem[] = [
     cover: {
       alt: 'Placeholder art: a scatter of data points',
       motif: 'bars',
-      tone: 'ivory',
+      tone: 'emerald',
       aspect: 0.8,
       caption: 'UCSD, fall 2026',
     },
