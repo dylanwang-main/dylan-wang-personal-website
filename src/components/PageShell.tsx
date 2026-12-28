@@ -26,7 +26,7 @@ export function SiteHeader({ path }: { path: string }) {
   return (
     <header className="sticky bg-paper top-0 z-40">
       <div className="wrap flex h-[72px] items-center justify-between">
-        <Link to="/" className="font-display text-2xl uppercase leading-none" aria-label={`${site.name}, home`}>
+        <Link to="/" className="inline-flex min-h-11 items-center font-display text-2xl uppercase leading-none" aria-label={`${site.name}, home`}>
           {site.name}
         </Link>
         <nav aria-label="Sections" className="hidden md:block">
@@ -38,7 +38,7 @@ export function SiteHeader({ path }: { path: string }) {
                   <Link
                     to={s.path}
                     aria-current={active ? 'page' : undefined}
-                    className={`inline-flex min-h-10 items-center text-base font-medium transition-colors ${
+                    className={`inline-flex min-h-11 items-center text-base font-medium transition-colors ${
                       active ? 'text-ink underline decoration-orange decoration-2 underline-offset-8' : 'text-ink-3 hover:text-ink'
                     }`}
                   >
@@ -63,20 +63,20 @@ export function SiteFooter() {
         <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0">
           {site.socials.map((s) => (
             <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center text-ink-2 hover:text-ink">
+              <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-ink-2 hover:text-ink">
                 {s.label}
               </a>
             </li>
           ))}
           {site.email && (
             <li>
-              <a href={`mailto:${site.email}`} className="inline-flex min-h-10 items-center text-ink-2 hover:text-ink">
+              <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center text-ink-2 hover:text-ink">
                 Email
               </a>
             </li>
           )}
           <li>
-            <Link to="/colophon" className="inline-flex min-h-10 items-center text-ink-2 hover:text-ink">
+            <Link to="/colophon" className="inline-flex min-h-11 items-center text-ink-2 hover:text-ink">
               How it’s made
             </Link>
           </li>

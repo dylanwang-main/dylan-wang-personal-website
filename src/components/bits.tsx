@@ -73,7 +73,7 @@ export function FilterBar<T extends string>({
           type="button"
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`min-h-10 text-base font-medium transition-colors ${
+          className={`min-h-11 min-w-11 text-left text-base font-medium transition-colors ${
             value === o.id ? 'text-ink underline decoration-orange decoration-2 underline-offset-8' : 'text-ink-3 hover:text-ink'
           }`}
         >

@@ -23,7 +23,7 @@ export function LabPage() {
               <span className="shrink-0 text-base text-ink-3">{STAGE_LABEL[l.stage]}</span>
             </div>
             <details className="group mt-1">
-              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-base text-ink-3 hover:text-ink [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-base text-ink-3 hover:text-ink [&::-webkit-details-marker]:hidden">
                 <Plus size={16} aria-hidden="true" className="transition-transform group-open:rotate-45" />
                 Notes
               </summary>
