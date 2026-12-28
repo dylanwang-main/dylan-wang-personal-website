@@ -1,22 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://dylan-wang-personal-website.vercel.app/</loc></url>
-  <url><loc>https://dylan-wang-personal-website.vercel.app/work</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/content</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/projects</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/life</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/archive</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/about</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/now</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/colophon</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/changelog</loc></url>
-  <url><loc>https://dylan-wang-personal-website.vercel.app/work/n10-dance-studios</loc></url>
-  <url><loc>https://dylan-wang-personal-website.vercel.app/work/agency-years</loc></url>
-  <url><loc>https://dylan-wang-personal-website.vercel.app/work/client-funnel-sites</loc></url>
-  <url><loc>https://dylan-wang-personal-website.vercel.app/work/coaching</loc></url>
-  <url><loc>https://dylan-wang-personal-website.vercel.app/content/japan-summer-2026</loc></url>
-  <url><loc>https://dylan-wang-personal-website.vercel.app/content/yosemite</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/content/the-million-view-one</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/content/flop-and-hit</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/content/then-and-now</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/content/hook-tests</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/content/eating-san-diego</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/content/ugc</loc></url>
   <url><loc>https://dylan-wang-personal-website.vercel.app/content/how-i-shoot</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/projects/parksmart</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/projects/n10-dance-studios</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/projects/ai-video-editor</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/projects/this-website</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/projects/hook-tracker</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/projects/sites-that-catch-the-click</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/projects/reel-vault</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/projects/huddle</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/life/japan</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/life/yosemite</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/life/climbing</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/life/san-diego</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/life/the-cat</loc></url>
+  <url><loc>https://dylan-wang-personal-website.vercel.app/life/big-bear</loc></url>
 </urlset>

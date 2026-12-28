@@ -21,7 +21,7 @@ const STACK = [
   ['Type', 'Anton and Geist'],
   ['Prototype', 'Google AI Studio'],
   ['Built with', 'Claude'],
-  ['Footage', 'Blackmagic Camera app, DaVinci Resolve Studio'],
+  ['Footage', 'iPhone, DaVinci Resolve Studio'],
 ];
 
 const INSPIRED = [

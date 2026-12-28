@@ -1,6 +1,6 @@
 # dylan-wang-personal-website
 
-The personal one. Not the résumé. Pictures floating in 3D on cream, looping forever as you scroll, and pages for Work, Content, Projects, Archive, About, and Now.
+The personal one. Not the résumé. Pictures floating in 3D on cream, looping forever as you scroll, and pages for Content, Projects, Life, Archive, About, and Now.
 
 ## Run it
 
@@ -18,9 +18,9 @@ Everything personal lives in `src/content/`. You should almost never need to tou
 | File | What's in it |
 | --- | --- |
 | `site.ts` | Name, one-line intro, socials, email, the six sections, draft markers on/off |
-| `work.ts` | Work entries. Each starts with a question (`hook`), then a story in blocks |
-| `content.ts` | Videos and photos. Caption formula: place, date, what was happening, credit |
-| `projects.ts` | In-progress projects with growth stages: seedling, growing, evergreen, paused |
+| `content.ts` | The videos, and the stories behind them |
+| `projects.ts` | Client work and your own builds (`kind`). Each starts with a one-line `hook` |
+| `life.ts` | Photo sets: trips, climbing, San Diego, the cat. One sentence each |
 | `archive.ts` | The numbered shelf. Status: using, retired, want. Numbers are assigned automatically |
 | `now.ts` | The /now page and the "currently" line on the home page. Update monthly |
 | `about.ts` | Origin story, chapters, house rules, the quiet "working on something?" line |
@@ -36,11 +36,11 @@ Every card shows a quiet abstract placeholder until you give it a real file. Dro
 
 ### Add something to the drift
 
-Set `inDrift: true` on a Work, Content, or Projects entry. It shows up in that section's room automatically. Archive, About, and Now cards are listed in `src/drift/cards.ts`.
+Set `inDrift: true` on a Content, Projects, or Life entry. It shows up in that section's room automatically. Archive, About, and Now cards are listed in `src/drift/cards.ts`.
 
 ## How the home page works
 
-- Each section is a **room**, a depth band in 3D space. After Now it loops back to Work.
+- Each section is a **room**, a depth band in 3D space. After Now it loops back to Content.
 - The word at the bottom names the room you are in and opens it. Arrow keys step one room at a time.
 - Scrolling has no snapping: it stops where you stop. Photos bend with speed and lie flat at rest (`bendAmount` in `src/drift/config.ts`).
 - Each room shows up to 5 cards on desktop and 3 on phones, in hand-set spots (`src/drift/cards.ts`). The rest live on the section page.

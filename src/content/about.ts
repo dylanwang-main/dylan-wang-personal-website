@@ -22,21 +22,6 @@ export const ABOUT = {
       ] as Block[],
     },
     {
-      title: 'The agency',
-      when: 'Before this',
-      body: [
-        {
-          type: 'p',
-          text: 'I worked at a marketing agency, making content for brands. I learned the craft fast. Then I left to make content full time for myself.',
-        },
-        {
-          type: 'p',
-          draft: true,
-          text: 'Fill in: the moment you knew you wanted to leave.',
-        },
-      ] as Block[],
-    },
-    {
       title: 'Now',
       when: '2026',
       body: [

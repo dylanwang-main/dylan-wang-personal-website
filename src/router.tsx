@@ -83,7 +83,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   );
 });
 
-/** Matches "/work/:slug" style patterns. Returns params or null. */
+/** Matches "/projects/:slug" style patterns. Returns params or null. */
 export function matchPath(pattern: string, path: string): Record<string, string> | null {
   const pParts = pattern.split('/').filter(Boolean);
   const aParts = path.split('/').filter(Boolean);

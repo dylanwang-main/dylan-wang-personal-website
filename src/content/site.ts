@@ -41,22 +41,22 @@ export interface SectionDef {
 /** The six stops on the home page, in order. */
 export const SECTIONS: SectionDef[] = [
   {
-    id: 'work',
-    label: 'Work',
-    path: '/work',
-    blurb: 'Things I did for other people, and what I learned doing them.',
-  },
-  {
     id: 'content',
     label: 'Content',
     path: '/content',
-    blurb: 'Videos and photos, grouped by what they say about me, not by views.',
+    blurb: 'The videos I make, and the stories behind them.',
   },
   {
     id: 'projects',
     label: 'Projects',
     path: '/projects',
-    blurb: 'Half-built projects and experiments. Some will ship. Some will not.',
+    blurb: 'Client work and my own builds. Some shipped, some still half-built.',
+  },
+  {
+    id: 'life',
+    label: 'Life',
+    path: '/life',
+    blurb: 'Trips, climbing, San Diego, the cat. Mostly photos.',
   },
   {
     id: 'archive',
