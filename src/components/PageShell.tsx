@@ -94,11 +94,6 @@ export function SiteFooter() {
               </a>
             </li>
           )}
-          <li>
-            <Link to="/colophon" className="inline-flex min-h-11 items-center text-ink-2 hover:text-ink">
-              How it’s made
-            </Link>
-          </li>
         </ul>
       </div>
       {/* The name, as wide as the page */}

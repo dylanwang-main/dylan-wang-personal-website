@@ -24,11 +24,12 @@ export const site = {
     { label: 'Instagram', handle: '@dylanwang.main', href: 'https://instagram.com/dylanwang.main' },
     { label: 'TikTok', handle: '@dylanwang_main', href: 'https://www.tiktok.com/@dylanwang_main' },
     { label: 'YouTube', handle: '@dylanwang_main', href: 'https://www.youtube.com/@dylanwang_main' },
+    { label: 'LinkedIn', handle: 'dylanzhwang', href: 'https://www.linkedin.com/in/dylanzhwang' },
+    { label: 'GitHub', handle: 'dylanwang-main', href: 'https://github.com/dylanwang-main' },
   ],
   /** Set when the site has its real domain (used for sitemap and social cards) */
   url: 'https://dylan-wang-personal-website.vercel.app',
   showDraftMarkers: true,
-  credit: 'Designed and built by Dylan, with a lot of help from Claude',
 };
 
 export interface SectionDef {
