@@ -10,7 +10,7 @@ import { ArchivePage } from './pages/ArchivePage';
 import { ContentDetail, ContentPage } from './pages/ContentPages';
 import { LifeDetail, LifePage } from './pages/LifePages';
 import { ProjectDetail, ProjectsPage } from './pages/ProjectsPage';
-import { ChangelogPage, ColophonPage, NotFound } from './pages/MetaPages';
+import { ChangelogPage, NotFound } from './pages/MetaPages';
 import { NowPage } from './pages/NowPage';
 import { useReducedMotion } from './lib/hooks';
 import { matchPath, navigate, usePath } from './router';
@@ -28,7 +28,6 @@ function Page({ path }: { path: string }) {
   if (path === '/archive') return <ArchivePage />;
   if (path === '/about') return <AboutPage />;
   if (path === '/now') return <NowPage />;
-  if (path === '/colophon') return <ColophonPage />;
   if (path === '/changelog') return <ChangelogPage />;
   return <NotFound />;
 }
@@ -37,6 +36,7 @@ function Page({ path }: { path: string }) {
 const REDIRECTS: Record<string, string> = {
   '/uses': '/archive#gear',
   '/lab': '/projects',
+  '/colophon': '/projects/this-website',
   '/work': '/projects',
   '/work/n10-dance-studios': '/projects/n10-dance-studios',
   '/work/client-funnel-sites': '/projects/sites-that-catch-the-click',

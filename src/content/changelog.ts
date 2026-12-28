@@ -7,6 +7,12 @@ import { ChangelogEntry } from './types';
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-28',
+    version: '0.8.1',
+    title: 'Better links',
+    notes: ['LinkedIn and GitHub are in the footer and the menu now.'],
+  },
+  {
+    date: '2026-12-28',
     version: '0.8',
     title: 'Six sections that make sense',
     notes: [
@@ -89,7 +95,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '0.1',
     title: 'Every section gets a real page',
     notes: [
-      'Work, Content, Lab, Archive, About, and Now pages, plus this changelog and a colophon.',
+      'Work, Content, Lab, Archive, About, and Now pages, plus this changelog.',
       'The wheel now opens sections, and every floating card opens its own page.',
       'Placeholder art that is drawn about each topic, until the real photos go in.',
       'Index menu (press / or ⌘K), paper grain, and a reduced-motion version of the home page.',

@@ -98,7 +98,6 @@ export const PROJECTS: ProjectItem[] = [
     inDrift: true,
     cover: { alt: 'Placeholder art: tilted cards floating in space', motif: 'grid', tone: 'ivory', aspect: 0.8 },
     links: [
-      { label: 'How it’s made', href: '/colophon' },
       { label: 'Changelog', href: '/changelog' },
     ],
     body: [
