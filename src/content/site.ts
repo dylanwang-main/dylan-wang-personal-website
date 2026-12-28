@@ -38,7 +38,7 @@ export interface SectionDef {
   blurb: string;
 }
 
-/** The six stops on the home wheel, in order. */
+/** The six stops on the home page, in order. */
 export const SECTIONS: SectionDef[] = [
   {
     id: 'work',

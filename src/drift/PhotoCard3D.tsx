@@ -138,9 +138,9 @@ export function PhotoCard3D({ placed, loopLen, near, motion, config, onHover, on
     mesh.current.position.z = z;
     mesh.current.position.y = placed.y + Math.sin(t * config.idleSpeed * 2 + placed.phase) * config.idleAmpY;
 
-    // Fade gently before passing through the lens and into the far horizon fog
+    // You can stop anywhere, so photos clear out before they grow big enough to cover the name or wash over the next room
     const ahead = -relZ;
-    const frontFade = THREE.MathUtils.smoothstep(ahead, 2.0, 9.5);
+    const frontFade = THREE.MathUtils.smoothstep(ahead, 8.2, 10.5);
     const farFade = 1 - THREE.MathUtils.smoothstep(ahead, 26, 46);
     const depthFade = frontFade * farFade;
 

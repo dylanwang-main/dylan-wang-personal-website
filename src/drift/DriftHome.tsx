@@ -11,7 +11,7 @@ import { DRIFT_CONFIG } from './config';
 import { HomeHUD } from './HomeHUD';
 import PhotoDriftCanvas from './PhotoDriftCanvas';
 import { ReducedMotionGrid } from './ReducedMotionGrid';
-import { SectionWheel } from './SectionWheel';
+import { SectionWord } from './SectionWord';
 
 export default function DriftHome() {
   usePageMeta(null);
@@ -86,7 +86,7 @@ export default function DriftHome() {
         onInteract={onInteract}
       />
       <HomeHUD showHint={hint} isTouch={isTouch} />
-      <SectionWheel activeSection={active} onSelectSection={onStepSection} onOpenSection={onOpen} />
+      <SectionWord activeSection={active} onSelectSection={onStepSection} onOpenSection={onOpen} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * The menu: a full-screen menu that lists every section. It's the escape hatch
- * for anyone who doesn't want to spin the wheel, and the main nav on phones.
+ * for anyone who doesn't want to scroll through the drift, and the main nav on phones.
  * Opens with the Menu button, "/" or ⌘K / Ctrl+K. Escape closes it.
  */
 import { ArrowUpRight, X } from 'lucide-react';

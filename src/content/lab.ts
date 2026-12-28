@@ -15,7 +15,7 @@ export const LAB: LabItem[] = [
     stage: 'growing',
     started: '2026-10-24',
     updated: '2026-12-27',
-    summary: 'A personal site that feels like a room, not a résumé. Floating cards, a wheel for a menu, and too many small details.',
+    summary: 'A personal site that feels like a room, not a résumé. Floating cards, an endless scroll, and too many small details.',
     tags: ['React', 'Three.js', 'Design'],
     inDrift: true,
     cover: {
@@ -33,6 +33,7 @@ export const LAB: LabItem[] = [
       'v0.2: the whole site moved to my brand system. Emerald, ivory, and orange.',
       'v0.3: stripped it back. Cream, green, and pictures first.',
       'v0.4: almost no idle movement. The photos bend when you scroll instead.',
+      'v0.5: the wheel is gone. The drift now loops forever and stops wherever you do.',
     ],
     next: 'Swap the placeholder art for real photos and clips.',
     links: [{ label: 'Changelog', href: '/changelog' }, { label: 'How it’s made', href: '/colophon' }],

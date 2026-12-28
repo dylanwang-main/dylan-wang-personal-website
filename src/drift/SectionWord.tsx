@@ -20,7 +20,7 @@ const N = SECTIONS.length;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const idxOf = (id: SectionId) => Math.max(0, SECTIONS.findIndex((s) => s.id === id));
 
-export function SectionWheel({ activeSection, onSelectSection, onOpenSection }: Props) {
+export function SectionWord({ activeSection, onSelectSection, onOpenSection }: Props) {
   const activeIdx = idxOf(activeSection);
   const active = SECTIONS[activeIdx];
 
