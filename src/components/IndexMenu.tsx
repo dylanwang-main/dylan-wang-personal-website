@@ -1,11 +1,11 @@
 /**
- * The Index: a full-screen menu that lists every section. It's the escape hatch
+ * The menu: a full-screen menu that lists every section. It's the escape hatch
  * for anyone who doesn't want to spin the wheel, and the main nav on phones.
- * Opens with the Index button, "/" or ⌘K / Ctrl+K. Escape closes it.
+ * Opens with the Menu button, "/" or ⌘K / Ctrl+K. Escape closes it.
  */
+import { ArrowUpRight, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { NOW } from '../content/now';
 import { SECTIONS, site } from '../content/site';
 import { Link, usePath } from '../router';
 
@@ -35,19 +35,6 @@ const useOpen = () =>
     () => open,
     () => false
   );
-
-export function IndexButton({ className = '' }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={() => indexMenu.open()}
-      className={`font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink transition-colors hover:text-ink-3 ${className}`}
-      aria-haspopup="dialog"
-    >
-      Index <span className="text-ink-3">/</span>
-    </button>
-  );
-}
 
 export function IndexMenu() {
   const isOpen = useOpen();
@@ -84,83 +71,62 @@ export function IndexMenu() {
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Index"
+          aria-label="Menu"
           data-no-drift-scroll="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[80] overflow-y-auto bg-paper"
+          className="on-emerald fixed inset-0 z-[80] overflow-y-auto"
           onWheel={(e) => e.stopPropagation()}
         >
-          <div className="mx-auto flex min-h-full max-w-6xl flex-col px-5 pb-10 pt-6 sm:px-10 sm:pt-9">
-            <div className="flex items-start justify-between">
-              <Link to="/" className="font-serif text-[22px] leading-none tracking-tight">
+          <div className="wrap flex min-h-full flex-col pb-10">
+            <div className="flex h-[72px] items-center justify-between">
+              <Link to="/" onClick={() => indexMenu.close()} className="font-display text-2xl uppercase leading-none">
                 {site.name}
               </Link>
               <button
                 type="button"
                 onClick={() => indexMenu.close()}
-                className="font-mono text-[10.5px] uppercase tracking-[0.18em] hover:text-ink-3"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/50 px-5 text-base font-medium transition-colors hover:bg-ink hover:text-paper"
               >
-                Close <span className="text-ink-3">esc</span>
+                <X size={18} aria-hidden="true" />
+                Close
               </button>
             </div>
 
-            <nav aria-label="Sections" className="mt-12 flex-1 sm:mt-16">
-              <ol className="m-0 list-none p-0">
-                {SECTIONS.map((s, i) => (
-                  <motion.li
-                    key={s.id}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.04 * i + 0.05, duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-                    className="border-t border-line last:border-b"
-                  >
-                    <Link
-                      ref={i === 0 ? firstLink : undefined}
-                      to={s.path}
-                      className="group grid grid-cols-[3rem_1fr] items-baseline gap-x-3 py-3 sm:grid-cols-[5rem_1fr_auto] sm:py-4"
-                    >
-                      <span className="font-mono text-[11px] tracking-[0.14em] text-ink-3">{s.numeral}</span>
-                      <span className="font-serif text-[44px] leading-[1.05] tracking-tight transition-transform duration-300 group-hover:translate-x-2 sm:text-[72px]">
-                        {s.label}
-                        {path.startsWith(s.path) && <span className="ml-3 align-middle text-[18px] text-rust">●</span>}
-                      </span>
-                      <span className="col-start-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-3 sm:col-start-3 sm:text-right">
-                        {s.room}
-                      </span>
-                    </Link>
-                  </motion.li>
-                ))}
-              </ol>
+            <nav aria-label="All sections" className="mt-6 flex-1 md:mt-10">
+              <ul className="m-0 list-none p-0">
+                {SECTIONS.map((s, i) => {
+                  const here = path.startsWith(s.path);
+                  return (
+                    <li key={s.id} className="border-t border-line last:border-b">
+                      <Link
+                        ref={i === 0 ? firstLink : undefined}
+                        to={s.path}
+                        onClick={() => indexMenu.close()}
+                        aria-current={here ? 'page' : undefined}
+                        className="group grid items-center gap-x-12 gap-y-1 py-3 md:grid-cols-2"
+                      >
+                        <span className={`t-section transition-colors group-hover:text-orange ${here ? 'text-orange' : ''}`}>{s.label}</span>
+                        <span className="text-base text-ink-2">{s.blurb}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </nav>
 
-            <div className="mt-10 grid gap-6 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-2 sm:grid-cols-3">
-              <div className="flex flex-col gap-1.5">
-                <Link to="/" className="hover:text-ink">
-                  ← Back to the drift
-                </Link>
-                <Link to="/colophon" className="hover:text-ink">
-                  Colophon
-                </Link>
-                <Link to="/changelog" className="hover:text-ink">
-                  Changelog
-                </Link>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                {site.socials.map((s) => (
-                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
-                    {s.label} ↗
+            <ul className="m-0 mt-8 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 text-base">
+              {site.socials.map((s) => (
+                <li key={s.label}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 text-ink-2 hover:text-ink">
+                    {s.label}
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
-                ))}
-              </div>
-              <p className="m-0 normal-case tracking-normal text-ink-3 sm:text-right">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em]">Currently</span>
-                <br />
-                <span className="font-sans text-[13px]">{NOW.currently}</span>
-              </p>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </motion.div>
       )}

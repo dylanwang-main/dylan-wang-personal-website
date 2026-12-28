@@ -11,27 +11,27 @@ interface Props {
   media: Media;
   /** Drawing resolution for generated art */
   res?: number;
-  frame?: number;
-  label?: string;
   className?: string;
   /** Show the caption under the image */
   showCaption?: boolean;
   /** Override the aspect ratio */
   aspect?: number;
-  rounded?: boolean;
+}
+
+/** Ivory prints would vanish on an ivory page, so there they switch to emerald. */
+function forGround(el: HTMLElement, media: Media): Media {
+  if ((media.tone ?? 'ivory') !== 'ivory') return media;
+  const paper = getComputedStyle(el).getPropertyValue('--color-paper').trim().toLowerCase();
+  return paper === '#f5f2e9' ? { ...media, tone: 'emerald' } : media;
 }
 
 export function ArtCanvas({
   media,
   res = 480,
-  frame,
-  label,
   aspect,
 }: {
   media: Media;
   res?: number;
-  frame?: number;
-  label?: string;
   aspect?: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -46,9 +46,9 @@ export function ArtCanvas({
     if (!c) return;
     c.width = res;
     c.height = Math.round(res / a);
-    drawArt(c, m, { frame, label, t: 1.2 });
+    drawArt(c, forGround(c, m), { t: 1.2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [media.alt, media.motif, media.inks?.join(), res, a, frame, label]);
+  }, [media.alt, media.motif, media.tone, res, a]);
 
   // Loop animated prints at ~24fps while on screen
   useEffect(() => {
@@ -58,16 +58,17 @@ export function ArtCanvas({
     let raf = 0;
     let last = 0;
     const start = performance.now();
+    const art = forGround(c, m);
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (now - last < 41) return;
       last = now;
-      drawArt(c, m, { frame, label, t: 1.2 + (now - start) / 1000 });
+      drawArt(c, art, { t: 1.2 + (now - start) / 1000 });
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [media.animated, reduced, inView, res, a, frame, label]);
+  }, [media.animated, reduced, inView, res, a]);
 
   return (
     <canvas
@@ -106,7 +107,7 @@ function RealVideo({ media, aspect }: { media: Media; aspect: number }) {
   );
 }
 
-export function MediaView({ media, res, frame, label, className = '', showCaption, aspect, rounded }: Props) {
+export function MediaView({ media, res, className = '', showCaption, aspect }: Props) {
   const a = aspect ?? media.aspect ?? 0.8;
   let inner;
   if (media.src && media.kind === 'video') inner = <RealVideo media={media} aspect={a} />;
@@ -121,13 +122,13 @@ export function MediaView({ media, res, frame, label, className = '', showCaptio
         style={{ aspectRatio: String(a) }}
       />
     );
-  else inner = <ArtCanvas media={media} res={res} frame={frame} label={label} aspect={aspect} />;
+  else inner = <ArtCanvas media={media} res={res} aspect={aspect} />;
 
   return (
     <figure className={`m-0 ${className}`}>
-      <div className={`overflow-hidden bg-paper-2 ${rounded ? 'rounded-[3px]' : ''}`}>{inner}</div>
+      <div className="overflow-hidden rounded-card bg-paper-2">{inner}</div>
       {showCaption && media.caption && (
-        <figcaption className="mt-2 font-mono text-[10.5px] uppercase leading-relaxed tracking-[0.1em] text-ink-3">
+        <figcaption className="t-label mt-2 text-ink-3">
           {media.caption}
         </figcaption>
       )}

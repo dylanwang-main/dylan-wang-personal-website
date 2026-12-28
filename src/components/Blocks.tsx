@@ -5,7 +5,7 @@ import { MediaView } from './MediaView';
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="prose-dw text-[16.5px] text-ink sm:text-[17.5px]">
+    <div className="prose-dw text-lg text-ink">
       {blocks.map((b, i) => {
         switch (b.type) {
           case 'p':
@@ -16,18 +16,18 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case 'h':
             return (
-              <h2 key={i} className="mb-3 mt-10 font-serif text-[28px] font-normal leading-tight tracking-tight sm:text-[32px]">
+              <h2 key={i} className="t-sub mb-3 mt-10">
                 {b.text}
               </h2>
             );
           case 'quote':
             return (
-              <blockquote key={i} className="my-8 border-l border-ink pl-5">
-                <p className="font-serif text-[26px] italic leading-snug sm:text-[30px]">
+              <blockquote key={i} className="my-8 rounded-card bg-emerald p-6 text-ivory">
+                <p className="t-item">
                   <Draft on>{b.text}</Draft>
                 </p>
                 {b.cite && (
-                  <cite className="font-mono text-[10.5px] not-italic uppercase tracking-[0.14em] text-ink-3">
+                  <cite className="t-label not-italic text-ivory/80">
                     {b.cite}
                   </cite>
                 )}
@@ -35,13 +35,10 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case 'list':
             return (
-              <ul key={i} className="my-4 list-none space-y-2 p-0">
+              <ul key={i} className="my-4 list-disc space-y-2 pl-5 marker:text-orange">
                 {b.items.map((item, j) => (
-                  <li key={j} className="grid grid-cols-[1.4rem_1fr] leading-relaxed">
-                    <span className="font-mono text-[11px] leading-[1.9] text-ink-3">{String(j + 1).padStart(2, '0')}</span>
-                    <span>
-                      <Draft on={b.draft}>{item}</Draft>
-                    </span>
+                  <li key={j} className="pl-1 leading-relaxed">
+                    <Draft on={b.draft}>{item}</Draft>
                   </li>
                 ))}
               </ul>
@@ -59,7 +56,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             );
           case 'note':
             return (
-              <p key={i} className="my-6 rounded-[3px] bg-paper-2 px-4 py-3 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-2">
+              <p key={i} className="my-6 rounded-card bg-paper-2 px-5 py-4 text-ink-2">
                 {b.text}
               </p>
             );

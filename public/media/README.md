@@ -4,7 +4,7 @@ Drop real photos and clips here, then point a `cover.src` (or any `media.src`) a
 
 - Photos: `.webp` or `.jpg`, about 1200px on the long side.
 - Clips: short muted loops, 5 to 8 seconds, 720p `.mp4` (H.264). Set `kind: 'video'` and add a `poster` image.
-- Anything without a `src` keeps showing its generated print.
+- Anything without a `src` keeps showing its generated poster.
 
 Example in `src/content/content.ts`:
 
@@ -16,6 +16,6 @@ cover: {
   alt: 'Shibuya crossing at night',
   aspect: 0.8,
   motif: 'torii', // still used as a fallback
-  caption: 'Tokyo · July 2026 · first night · shot by me',
+  caption: 'Tokyo, July 2026, first night, shot by me',
 },
 ```

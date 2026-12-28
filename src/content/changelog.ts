@@ -6,6 +6,18 @@ import { ChangelogEntry } from './types';
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-27',
+    version: '0.2',
+    title: 'New look, same drift',
+    notes: [
+      'Everything now follows one brand system: Deep Emerald, Warm Ivory, Burnt Orange, Anton, and Geist.',
+      'On the home page, each section is a giant word you fly through, with its cards floating in front.',
+      'A clear button on the home page opens the section you are in, so the wheel is no longer the only way in.',
+      'Every page got a new layout, and the menu, filters, and footer were rebuilt.',
+      'Placeholder art redrawn as flat posters in the brand colors.',
+    ],
+  },
+  {
     date: '2026-11-15',
     version: '0.1',
     title: 'Every section gets a real page',

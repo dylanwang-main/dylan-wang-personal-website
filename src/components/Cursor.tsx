@@ -1,5 +1,5 @@
 /**
- * The custom cursor. A small ink dot that:
+ * The custom cursor. A small orange dot that:
  *  - grows into a ring over links and buttons
  *  - becomes a filled "View" disc over cards (data-cursor="view")
  *  - shows a caption next to it when the 3D scene passes one in
@@ -64,7 +64,7 @@ export function Cursor() {
 
   const mode = override?.mode ?? domMode.mode;
   const label = override?.label ?? domMode.label ?? 'View';
-  const size = mode === 'view' ? 58 : mode === 'link' ? 30 : 8;
+  const size = mode === 'view' ? 64 : mode === 'link' ? 36 : 12;
 
   return (
     <div
@@ -80,18 +80,17 @@ export function Cursor() {
           height: size,
           left: -size / 2,
           top: -size / 2,
-          background: mode === 'link' ? 'transparent' : '#1A1A1A',
-          border: mode === 'link' ? '1px solid #1A1A1A' : 'none',
+          background: mode === 'link' ? 'transparent' : '#E8793B',
+          border: mode === 'link' ? '2px solid #E8793B' : 'none',
           transition: 'width .22s cubic-bezier(.2,.8,.2,1), height .22s cubic-bezier(.2,.8,.2,1), left .22s cubic-bezier(.2,.8,.2,1), top .22s cubic-bezier(.2,.8,.2,1), background .2s',
-          mixBlendMode: mode === 'link' ? 'normal' : 'normal',
         }}
       >
         {mode === 'view' && (
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-paper">{label}</span>
+          <span className="text-sm font-medium text-orange-ink">{label}</span>
         )}
       </div>
       {override?.caption && (
-        <div className="absolute left-9 top-6 max-w-[280px] whitespace-nowrap border border-line bg-paper/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink shadow-sm">
+        <div className="absolute left-9 top-6 max-w-[280px] whitespace-nowrap rounded-full bg-ivory px-4 py-2 text-sm font-medium text-emerald">
           {override.caption}
         </div>
       )}
