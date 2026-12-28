@@ -17,6 +17,12 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="/og.png" />
 
+    <!-- The home page opens on green, so start there instead of flashing cream first -->
+    <style>html.boot, html.boot body { background: #004D35 !important; }</style>
+    <script>
+      if (location.pathname === '/' && !/motion=reduce/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.classList.add('boot');
+    </script>
   </head>
   <body>
     <div id="root"></div>

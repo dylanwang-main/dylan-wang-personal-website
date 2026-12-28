@@ -1,6 +1,6 @@
 # dylan-wang-personal-website
 
-The personal one. Not the résumé. Pictures floating in 3D on cream, looping forever as you scroll, and pages for Content, Projects, Life, Archive, About, and Now.
+The personal one. Not the résumé. Pictures floating in 3D on cream, looping forever as you scroll, and pages for About, Content, Projects, Life, Archive, and Now.
 
 ## Run it
 
@@ -40,7 +40,7 @@ Set `inDrift: true` on a Content, Projects, or Life entry. It shows up in that s
 
 ## How the home page works
 
-- Each section is a **room**, a depth band in 3D space. After Now it loops back to Content.
+- Each section is a **room**, a depth band in 3D space. A fresh load opens on About, and after Now it loops back around.
 - The word at the bottom names the room you are in and opens it. Arrow keys step one room at a time.
 - Scrolling has no snapping: it stops where you stop. Photos bend with speed and lie flat at rest (`bendAmount` in `src/drift/config.ts`).
 - Each room shows up to 5 cards on desktop and 3 on phones, in hand-set spots (`src/drift/cards.ts`). The rest live on the section page.
@@ -48,6 +48,12 @@ Set `inDrift: true` on a Content, Projects, or Life entry. It shows up in that s
 - `/` or `⌘K` opens the full menu (also the main nav on phones).
 - Reduced motion (OS setting, or `?motion=reduce`) shows a calm, still grid instead.
 - Tune the feel in `src/drift/config.ts`.
+
+## The opening
+
+`src/components/Intro.tsx` plays on every full load of the home page. It doubles as the loading screen: `src/drift/textures.ts` puts every photo on the graphics card before the window opens. Any scroll, tap, or key skips it, and it gives up waiting after 6 seconds. The flight length is `flySec` in `src/drift/config.ts`. Reduced motion never sees it.
+
+The home scene stays alive (paused) behind the other pages, so going back is instant.
 
 ## The Easter egg
 

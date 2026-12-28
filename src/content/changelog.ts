@@ -7,6 +7,16 @@ import { ChangelogEntry } from './types';
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-28',
+    version: '0.9',
+    title: 'An entrance',
+    notes: [
+      'The site has an opening now. It loads everything while it plays, and any scroll or tap skips it.',
+      'It always starts on About.',
+      'Scrolling fast is smoother, and going back to the home page is instant.',
+    ],
+  },
+  {
+    date: '2026-12-28',
     version: '0.8.1',
     title: 'Better links',
     notes: ['LinkedIn and GitHub are in the footer and the menu now.'],

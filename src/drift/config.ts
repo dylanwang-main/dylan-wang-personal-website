@@ -40,10 +40,12 @@ export const DRIFT_CONFIG = {
   warpExitSpeed: 14, // Drops you back out below this
   warpFov: 16, // Degrees the view widens
 
-  // --- INTRO (first visit in a tab; repeat visits use the short version) ---
-  introHoldSec: 0.55,
+  // --- OPENING (the name and the window live in components/Intro.tsx) ---
+  flySec: 2.4, // The flight past every section on the way in
+  // Arriving from another page instead: photos fade in one after another
+  introHoldSec: 0.05,
   introFadeSec: 0.45,
-  introStaggerSec: 0.16,
+  introStaggerSec: 0.06,
 };
 
 export type DriftConfig = typeof DRIFT_CONFIG;

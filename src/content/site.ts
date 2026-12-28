@@ -39,8 +39,14 @@ export interface SectionDef {
   blurb: string;
 }
 
-/** The six stops on the home page, in order. */
+/** The six stops on the home page, in order. The site opens on the first one. */
 export const SECTIONS: SectionDef[] = [
+  {
+    id: 'about',
+    label: 'About',
+    path: '/about',
+    blurb: 'Where I came from, what I care about, how to reach me.',
+  },
   {
     id: 'content',
     label: 'Content',
@@ -64,12 +70,6 @@ export const SECTIONS: SectionDef[] = [
     label: 'Archive',
     path: '/archive',
     blurb: 'A numbered list of things I use, used to use, or want to try.',
-  },
-  {
-    id: 'about',
-    label: 'About',
-    path: '/about',
-    blurb: 'Where I came from, what I care about, how to reach me.',
   },
   {
     id: 'now',

@@ -1,9 +1,10 @@
 /**
  * Routes. The home page (3D drift) is lazy-loaded; everything else is plain pages.
  */
-import { AnimatePresence, motion } from 'motion/react';
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { motion } from 'motion/react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { IndexMenu } from './components/IndexMenu';
+import { Intro } from './components/Intro';
 import { PageShell } from './components/PageShell';
 import { AboutPage } from './pages/AboutPage';
 import { ArchivePage } from './pages/ArchivePage';
@@ -15,7 +16,8 @@ import { NowPage } from './pages/NowPage';
 import { useReducedMotion } from './lib/hooks';
 import { matchPath, navigate, usePath } from './router';
 
-const DriftHome = lazy(() => import('./drift/DriftHome'));
+const loadHome = () => import('./drift/DriftHome');
+const DriftHome = lazy(loadHome);
 
 function Page({ path }: { path: string }) {
   let m: Record<string, string> | null;
@@ -54,6 +56,20 @@ export default function App() {
   const path = usePath();
   const lastPath = useRef(path);
   const reduced = useReducedMotion();
+  const home = path === '/';
+  const firstPath = useRef(path);
+  // The opening plays when the site is loaded on the home page, not when you walk back to it
+  const [intro] = useState(home && !reduced);
+  const [homeOpened, setHomeOpened] = useState(home);
+  if (home && !homeOpened) setHomeOpened(true);
+
+  // Started on another page: fetch the 3D code in the background so home opens quickly
+  useEffect(() => {
+    if (home) return;
+    const t = window.setTimeout(() => void loadHome().catch(() => {}), 2500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('reduce', reduced);
@@ -81,25 +97,27 @@ export default function App() {
   return (
     <>
       <IndexMenu />
-      <AnimatePresence mode="wait" initial={false}>
+      {intro && <Intro />}
+      {/* Once opened, home stays alive underneath, so going back is instant */}
+      {homeOpened && (
+        <div className={reduced ? '' : `home-layer ${home ? '' : 'is-behind'}`} hidden={reduced && !home}>
+          <Suspense fallback={<Splash />}>
+            <DriftHome shown={home} />
+          </Suspense>
+        </div>
+      )}
+      {!home && (
         <motion.div
-          key={path === '/' ? 'home' : 'pages'}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: 0.35 } }}
-          exit={{ opacity: 0, transition: { duration: 0.15 } }}
+          className="relative z-10"
+          initial={firstPath.current === path ? false : { opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.22 } }}
           onAnimationStart={onPage}
         >
-          {path === '/' ? (
-            <Suspense fallback={<Splash />}>
-              <DriftHome />
-            </Suspense>
-          ) : (
-            <PageShell path={path} onPage={onPage}>
-              <Page path={path} />
-            </PageShell>
-          )}
+          <PageShell path={path} onPage={onPage}>
+            <Page path={path} />
+          </PageShell>
         </motion.div>
-      </AnimatePresence>
+      )}
     </>
   );
 }
