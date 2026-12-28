@@ -18,18 +18,18 @@ function Story() {
   const drawn = reduced ? 1 : grown;
   return (
     <section aria-label="The story so far" className="wrap mt-20 md:mt-32">
-      <ol ref={ref} className="relative m-0 grid list-none gap-x-6 gap-y-10 p-0 pl-7 lg:grid-cols-4 lg:pl-0">
+      <ol ref={ref} className="relative m-0 grid list-none gap-x-6 gap-y-10 p-0 pl-7 lg:grid-cols-3 lg:pl-0">
         <li aria-hidden="true" className="absolute bottom-0 left-[3px] top-2 w-px bg-line lg:hidden">
           <motion.span className="block h-full origin-top bg-emerald" style={{ scaleY: drawn }} />
         </li>
         <li aria-hidden="true" className="absolute inset-x-0 top-[3px] hidden h-px bg-line lg:block">
           <motion.span className="block h-full origin-left bg-emerald" style={{ scaleX: drawn }} />
         </li>
-        {ABOUT.chapters.map((c, i) => (
+        {ABOUT.chapters.map((c) => (
           <li key={c.title} className="relative lg:pt-8">
             <span
               aria-hidden="true"
-              className={`absolute -left-7 top-2 h-[7px] w-[7px] rounded-full lg:left-0 lg:top-0 ${i === 2 ? 'bg-orange' : 'bg-emerald'}`}
+              className={`absolute -left-7 top-2 h-[7px] w-[7px] rounded-full lg:left-0 lg:top-0 ${c.title === 'Now' ? 'bg-orange' : 'bg-emerald'}`}
             />
             <h2 className="m-0 text-lg font-medium">{c.title}</h2>
             <p className="mb-4 mt-0 text-base text-ink-3">{c.when}</p>

@@ -7,7 +7,7 @@ import { CONTENT } from '../content/content';
 import { PROJECTS } from '../content/projects';
 import { SECTIONS } from '../content/site';
 import type { Media, SectionId } from '../content/types';
-import { WORK } from '../content/work';
+import { LIFE } from '../content/life';
 import type { DriftConfig } from './config';
 
 export interface DriftCard {
@@ -18,17 +18,10 @@ export interface DriftCard {
   media: Media;
 }
 
-const ARCHIVE_IN_DRIFT = ['gear', 'places', 'coffee', 'listening'];
+const ARCHIVE_IN_DRIFT = ['gear', 'listening', 'places', 'watching'];
 
 export function buildDriftCards(): DriftCard[] {
   const cards: DriftCard[] = [
-    ...WORK.filter((w) => w.inDrift).map((w) => ({
-      id: `work-${w.slug}`,
-      title: w.title,
-      section: 'work' as const,
-      href: `/work/${w.slug}`,
-      media: w.cover,
-    })),
     ...CONTENT.filter((c) => c.inDrift).map((c) => ({
       id: `content-${c.slug}`,
       title: c.title,
@@ -40,8 +33,15 @@ export function buildDriftCards(): DriftCard[] {
       id: `project-${l.slug}`,
       title: l.title,
       section: 'projects' as const,
-      href: `/projects#${l.slug}`,
+      href: `/projects/${l.slug}`,
       media: l.cover,
+    })),
+    ...LIFE.filter((l) => l.inDrift).map((l) => ({
+      id: `life-${l.slug}`,
+      title: l.title,
+      section: 'life' as const,
+      href: `/life/${l.slug}`,
+      media: { ...l.cover, aspect: 0.8 },
     })),
     ...ARCHIVE.filter((a) => ARCHIVE_IN_DRIFT.includes(a.slug)).map((a) => ({
       id: `archive-${a.slug}`,
@@ -52,17 +52,17 @@ export function buildDriftCards(): DriftCard[] {
     })),
     {
       id: 'about-tennis',
-      title: 'Captain, coach, mentor',
+      title: 'The story so far',
       section: 'about',
       href: '/about',
-      media: { alt: 'About: tennis', motif: 'court', tone: 'emerald', aspect: 0.8 },
+      media: { alt: 'About: the story so far', motif: 'waves', tone: 'emerald', aspect: 0.8 },
     },
     {
       id: 'about-door',
       title: 'Hi, I’m Dylan',
       section: 'about',
       href: '/about',
-      media: { alt: 'About: the front door', motif: 'arch', tone: 'ivory', aspect: 0.78 },
+      media: { alt: 'About: the front door', motif: 'arch', tone: 'ivory', aspect: 0.8 },
     },
     {
       id: 'now-trolley',

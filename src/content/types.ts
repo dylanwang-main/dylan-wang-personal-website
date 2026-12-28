@@ -19,7 +19,10 @@ export type ArtMotif =
   | 'plate'
   | 'notebook'
   | 'record'
-  | 'dancer';
+  | 'dancer'
+  | 'timeline'
+  | 'holds'
+  | 'curl';
 
 /** Which brand color a placeholder print sits on */
 export type Tone = 'emerald' | 'ivory' | 'orange';
@@ -56,35 +59,14 @@ export type Block =
   | { type: 'media'; media: Media[] }
   | { type: 'note'; text: string };
 
-export type SectionId = 'work' | 'content' | 'projects' | 'archive' | 'about' | 'now';
-
-export interface WorkItem {
-  slug: string;
-  title: string;
-  /** The curiosity-led hook (Wattenberger style), not a résumé bullet */
-  hook: string;
-  role: string;
-  when: string;
-  tags: string[];
-  cover: Media;
-  status?: 'ongoing' | 'shipped' | 'paused';
-  links?: LinkOut[];
-  body: Block[];
-  draft?: boolean;
-  /** Show in the 3D drift on the home page */
-  inDrift?: boolean;
-}
+export type SectionId = 'content' | 'projects' | 'life' | 'archive' | 'about' | 'now';
 
 export interface ContentItem {
   slug: string;
   title: string;
-  kind: 'series' | 'reel' | 'ugc' | 'photo' | 'bts';
-  platform: 'instagram' | 'tiktok' | 'youtube' | 'multi';
-  when: string;
+  kind: 'reel' | 'series' | 'ugc' | 'bts';
   summary: string;
   cover: Media;
-  /** What it shows about me, used to group pieces instead of view counts */
-  theme: string;
   links?: LinkOut[];
   body: Block[];
   draft?: boolean;
@@ -97,15 +79,26 @@ export type Stage = 'seedling' | 'growing' | 'evergreen' | 'paused';
 export interface ProjectItem {
   slug: string;
   title: string;
+  kind: 'mine' | 'client';
   stage: Stage;
-  started: string;
-  updated: string;
-  summary: string;
-  tags: string[];
+  /** One line: the question it answers, or the point of it */
+  hook: string;
   cover: Media;
-  notes: string[];
-  next?: string;
   links?: LinkOut[];
+  body: Block[];
+  draft?: boolean;
+  /** Show in the 3D drift on the home page */
+  inDrift?: boolean;
+}
+
+/** A set of photos on the Life page */
+export interface LifeSet {
+  slug: string;
+  title: string;
+  when: string;
+  line: string;
+  cover: Media;
+  photos: Media[];
   draft?: boolean;
   inDrift?: boolean;
 }

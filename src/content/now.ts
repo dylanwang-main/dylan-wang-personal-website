@@ -6,7 +6,7 @@
 import { NowEntry } from './types';
 
 export const NOW = {
-  updated: '2026-11-15',
+  updated: '2026-12-28',
   location: 'San Diego',
   /** The quiet one-liner in the home page footer */
   currently: 'editing reels, learning San Diego by trolley',
@@ -20,12 +20,16 @@ export const NOW = {
       text: 'Reels for Instagram. I try a different hook on almost every one and write down what happened.',
     },
     {
+      label: 'Working with brands',
+      text: 'Finished my first paid UGC deal in December. Looking for the next one.',
+    },
+    {
       label: 'Eating',
       text: 'Started doing restaurant visits through TryNearby. About one a week, so it stays fun.',
     },
     {
       label: 'Building',
-      text: 'This website. You are looking at version 0.7.',
+      text: 'This website. You are looking at version 0.8.',
     },
     {
       label: 'Helping',
@@ -36,18 +40,9 @@ export const NOW = {
       text: 'No car, so it is buses and the trolley. I know more about San Diego transit than I expected to.',
     },
     {
-      label: 'Applying',
-      text: 'To student data science project teams. Fingers crossed.',
-      draft: true,
-    },
-    {
       label: 'Thinking about',
       text: 'Fill in: a question you keep turning over this month.',
       draft: true,
     },
   ] satisfies NowEntry[],
-  notDoing: [
-    'UGC work, for now. Focusing on school and my own stuff.',
-    'Posting every day. Fewer, better.',
-  ],
 };

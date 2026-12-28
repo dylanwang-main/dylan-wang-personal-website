@@ -7,6 +7,16 @@ import { ChangelogEntry } from './types';
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-28',
+    version: '0.8',
+    title: 'Six sections that make sense',
+    notes: [
+      'New section: Life. Trips, climbing, San Diego, and the cat. Almost all photos.',
+      'Work and Projects are one section now, with a filter.',
+      'Content comes first, and the gear list is finally right.',
+    ],
+  },
+  {
+    date: '2026-12-28',
     version: '0.7',
     title: 'Something hidden',
     notes: ['There is an Easter egg on the home page now. No hints here.'],

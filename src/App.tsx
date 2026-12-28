@@ -8,10 +8,10 @@ import { PageShell } from './components/PageShell';
 import { AboutPage } from './pages/AboutPage';
 import { ArchivePage } from './pages/ArchivePage';
 import { ContentDetail, ContentPage } from './pages/ContentPages';
-import { ProjectsPage } from './pages/ProjectsPage';
+import { LifeDetail, LifePage } from './pages/LifePages';
+import { ProjectDetail, ProjectsPage } from './pages/ProjectsPage';
 import { ChangelogPage, ColophonPage, NotFound } from './pages/MetaPages';
 import { NowPage } from './pages/NowPage';
-import { WorkDetail, WorkPage } from './pages/WorkPages';
 import { useReducedMotion } from './lib/hooks';
 import { matchPath, navigate, usePath } from './router';
 
@@ -19,11 +19,12 @@ const DriftHome = lazy(() => import('./drift/DriftHome'));
 
 function Page({ path }: { path: string }) {
   let m: Record<string, string> | null;
-  if (path === '/work') return <WorkPage />;
-  if ((m = matchPath('/work/:slug', path))) return <WorkDetail slug={m.slug} />;
   if (path === '/content') return <ContentPage />;
   if ((m = matchPath('/content/:slug', path))) return <ContentDetail slug={m.slug} />;
   if (path === '/projects') return <ProjectsPage />;
+  if ((m = matchPath('/projects/:slug', path))) return <ProjectDetail slug={m.slug} />;
+  if (path === '/life') return <LifePage />;
+  if ((m = matchPath('/life/:slug', path))) return <LifeDetail slug={m.slug} />;
   if (path === '/archive') return <ArchivePage />;
   if (path === '/about') return <AboutPage />;
   if (path === '/now') return <NowPage />;
@@ -36,6 +37,11 @@ function Page({ path }: { path: string }) {
 const REDIRECTS: Record<string, string> = {
   '/uses': '/archive#gear',
   '/lab': '/projects',
+  '/work': '/projects',
+  '/work/n10-dance-studios': '/projects/n10-dance-studios',
+  '/work/client-funnel-sites': '/projects/sites-that-catch-the-click',
+  '/content/japan-summer-2026': '/life/japan',
+  '/content/yosemite': '/life/yosemite',
   '/videos': '/content',
   '/contact': '/about#hello',
 };

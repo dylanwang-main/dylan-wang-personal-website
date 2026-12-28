@@ -123,6 +123,34 @@ const MOTIFS: Record<ArtMotif, (d: Draw) => void> = {
     rect(w * 0.22, h * 0.16, w * 0.78, h * 0.84, b);
     for (let i = 0; i < 4; i++) rect(w * 0.34, h * (0.34 + i * 0.13), w * (i === 3 ? 0.22 : 0.46), m * 0.012, i === 0 ? c : a);
   },
+  timeline: ({ w, h, m, a, b, c, rect }) => {
+    const rows: [number, number, string][] = [[0.1, 0.5, a], [0.3, 0.6, b], [0.18, 0.34, a], [0.42, 0.48, b]];
+    rows.forEach(([left, len, color], i) => rect(w * left, h * (0.26 + i * 0.135), w * len, h * 0.085, color));
+    rect(w * 0.55, h * 0.18, m * 0.012, h * 0.64, c);
+  },
+  holds: ({ x, w, h, m, a, b, c, disc, next }) => {
+    const spots: [number, number, number][] = [[0.3, 0.86, 0.06], [0.58, 0.7, 0.085], [0.34, 0.53, 0.05], [0.66, 0.38, 0.07], [0.46, 0.18, 0.05]];
+    ([[0.8, 0.84, 0.05], [0.16, 0.68, 0.07], [0.82, 0.56, 0.045], [0.2, 0.32, 0.08], [0.78, 0.16, 0.06]] as const).forEach(([px, py, r]) => disc(w * px, h * py, m * r, b));
+    spots.forEach(([px, py, r], i) => disc(w * px, h * py, m * r, i === 4 ? c : a));
+    x.strokeStyle = a;
+    x.lineWidth = m * 0.008;
+    const len = h * 1.6;
+    x.setLineDash([len * next(), len * 2]);
+    x.beginPath();
+    spots.forEach(([px, py], i) => (i ? x.lineTo(px * w, py * h) : x.moveTo(px * w, py * h)));
+    x.stroke();
+    x.setLineDash([]);
+  },
+  curl: ({ x, w, h, m, a, b, c, disc, next }) => {
+    disc(w * 0.5, h * 0.56, m * 0.33, b);
+    x.strokeStyle = a;
+    x.lineWidth = m * 0.075;
+    x.lineCap = 'round';
+    x.beginPath();
+    x.arc(w * 0.5, h * 0.56, m * 0.21, Math.PI * 0.1, Math.PI * (0.1 + 1.55 * next()));
+    x.stroke();
+    disc(w * 0.5, h * 0.56, m * 0.035, c);
+  },
   record: ({ w, h, m, a, b, c, disc, ring }) => {
     disc(w * 0.5, h * 0.5, m * 0.4, a);
     ring(w * 0.5, h * 0.5, m * 0.28, m * 0.004, b);

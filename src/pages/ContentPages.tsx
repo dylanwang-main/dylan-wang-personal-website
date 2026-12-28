@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { ButtonLink, DraftTag, FilterBar } from '../components/bits';
 import { BackLink, PageHeading } from '../components/PageShell';
+import { NextUp } from '../components/NextUp';
 import { Rise } from '../components/Rise';
 import { ProjectGallery } from '../components/ProjectGallery';
 import { Tile } from '../components/Tile';
@@ -10,7 +11,6 @@ import { sectionById } from '../content/site';
 import type { ContentItem } from '../content/types';
 import { usePageMeta, useReducedMotion } from '../lib/hooks';
 import { NotFound } from './NotFound';
-import { NextUp } from './WorkPages';
 
 export function ContentPage() {
   usePageMeta('Content', sectionById('content').blurb);

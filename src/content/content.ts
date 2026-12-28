@@ -1,6 +1,5 @@
 /**
- * CONTENT: videos and photos.
- * Each piece gets a caption in this order: place, date, what was happening, credit.
+ * CONTENT: the videos I make. Trips and photo sets live in life.ts.
  * To use a real clip: export a short muted loop (5 to 8 s, 720p, mp4) into
  * /public/media and set cover.src + cover.kind = 'video' + cover.poster.
  * Link to the original post instead of embedding Instagram (embeds are slow and noisy).
@@ -9,74 +8,44 @@ import { ContentItem } from './types';
 
 export const CONTENT: ContentItem[] = [
   {
-    slug: 'japan-summer-2026',
-    title: 'Japan, summer 2026',
-    kind: 'series',
-    platform: 'multi',
-    when: 'Summer 2026',
-    theme: 'Travel, but making it about the people',
-    summary: 'A group trip to Japan and a hard drive full of footage I am still cutting down.',
+    slug: 'the-million-view-one',
+    title: 'The one that hit 1.1 million',
+    kind: 'reel',
+    summary: 'One reel went further than everything else I have made. Here is what I think happened.',
     inDrift: true,
-    cover: {
-      alt: 'Placeholder art: a torii gate at dusk',
-      motif: 'torii',
-      tone: 'ivory',
-      aspect: 0.8,
-      caption: 'Japan, summer 2026, group trip, shot by me',
-    },
-    links: [{ label: 'Watch on Instagram', href: 'https://instagram.com/dylanwang.main' }],
+    draft: true,
+    cover: { alt: 'Placeholder art: a rising bar chart', motif: 'bars', tone: 'emerald', aspect: 0.8 },
+    links: [{ label: 'My Instagram', href: 'https://instagram.com/dylanwang.main' }],
     body: [
-      {
-        type: 'p',
-        text: 'This summer I went to Japan with a group of friends. I shot a lot. Probably too much. I am slowly turning it into short pieces.',
-      },
-      {
-        type: 'p',
-        draft: true,
-        text: 'Fill in: the one moment from the trip you keep coming back to, and the clip that has it.',
-      },
-      {
-        type: 'media',
-        media: [
-          { alt: 'Placeholder: street at night', motif: 'arch', tone: 'emerald', aspect: 0.8, caption: 'Fill in: place, date' },
-          { alt: 'Placeholder: train window', motif: 'waves', tone: 'ivory', aspect: 0.8, caption: 'Fill in: place, date' },
-          { alt: 'Placeholder: shrine', motif: 'torii', tone: 'ivory', aspect: 0.8, caption: 'Fill in: place, date' },
-        ],
-      },
+      { type: 'p', draft: true, text: 'Fill in: which reel it was, and link straight to it.' },
+      { type: 'p', draft: true, text: 'Fill in: the first line, and why you think it held people.' },
+      { type: 'p', draft: true, text: 'Fill in: what happened to the account afterward, honestly.' },
     ],
   },
   {
-    slug: 'yosemite',
-    title: 'Yosemite with two friends',
-    kind: 'series',
-    platform: 'instagram',
-    when: 'Summer 2026',
-    theme: 'Slow, quiet, outside',
-    summary: 'A hiking trip with two friends. Less talking to camera, more letting the place talk.',
+    slug: 'flop-and-hit',
+    title: 'A flop next to a hit',
+    kind: 'reel',
+    summary: 'Same person, same phone. One reel died and one reached about 127 thousand people.',
     inDrift: true,
-    cover: {
-      alt: 'Placeholder art: layered granite ridges',
-      motif: 'mountains',
-      tone: 'emerald',
-      aspect: 0.75,
-      caption: 'Yosemite, summer 2026, hiking trip, shot by me',
-    },
-    links: [{ label: 'Watch on Instagram', href: 'https://instagram.com/dylanwang.main' }],
-    body: [
-      {
-        type: 'p',
-        text: 'A few days hiking in Yosemite with two friends. I wanted this one to feel the way the trip felt: slow, a little tired, very happy.',
-      },
-      { type: 'p', draft: true, text: 'Fill in: which trail, which day, and the shot you almost did not take.' },
-    ],
+    draft: true,
+    cover: { alt: 'Placeholder art: two halves', motif: 'browser', tone: 'ivory', aspect: 0.8 },
+    body: [{ type: 'p', draft: true, text: 'Fill in: both reels side by side, and the one difference you would bet on.' }],
+  },
+  {
+    slug: 'then-and-now',
+    title: 'Then and now',
+    kind: 'series',
+    summary: 'My first posts next to what I make today. It is supposed to be a little embarrassing.',
+    inDrift: true,
+    draft: true,
+    cover: { alt: 'Placeholder art: an arch inside an arch', motif: 'arch', tone: 'emerald', aspect: 0.8 },
+    body: [{ type: 'p', draft: true, text: 'Fill in: a screenshot of your early profile, one of today, and what changed in between.' }],
   },
   {
     slug: 'hook-tests',
     title: 'Same video, different first second',
     kind: 'reel',
-    platform: 'instagram',
-    when: '2026, ongoing',
-    theme: 'Learning in public',
     summary: 'I test a different hook on almost every reel and keep track of which ones hold people.',
     inDrift: true,
     cover: {
@@ -84,7 +53,6 @@ export const CONTENT: ContentItem[] = [
       motif: 'bars',
       tone: 'ivory',
       aspect: 0.8,
-      caption: 'Instagram, 2026, hook test log',
     },
     links: [{ label: 'See the reels', href: 'https://instagram.com/dylanwang.main' }],
     body: [
@@ -103,9 +71,6 @@ export const CONTENT: ContentItem[] = [
     slug: 'eating-san-diego',
     title: 'Eating my way around San Diego',
     kind: 'reel',
-    platform: 'multi',
-    when: 'Nov 2026, ongoing',
-    theme: 'Getting to know a new city',
     summary: 'Restaurant visits through TryNearby, about once a week, posted to Instagram and TikTok.',
     inDrift: true,
     cover: {
@@ -113,7 +78,6 @@ export const CONTENT: ContentItem[] = [
       motif: 'plate',
       tone: 'emerald',
       aspect: 0.8,
-      caption: 'San Diego, Nov 2026, first TryNearby visit',
     },
     links: [
       { label: 'Instagram', href: 'https://instagram.com/dylanwang.main' },
@@ -133,70 +97,35 @@ export const CONTENT: ContentItem[] = [
   },
   {
     slug: 'ugc',
-    title: 'UGC, on pause',
+    title: 'UGC',
     kind: 'ugc',
-    platform: 'multi',
-    when: 'Paused since fall 2026',
-    theme: 'Making products feel lived-in',
-    summary: "Content I made for brands. I'm not taking UGC work right now, but the work is still here.",
+    summary: 'Videos I make for brands. I finished my first paid deal in December 2026.',
     inDrift: true,
-    draft: true,
-    cover: {
-      alt: 'Placeholder art: a product on a table',
-      motif: 'cup',
-      tone: 'ivory',
-      aspect: 0.8,
-      caption: 'UGC sample, brand, 48mm talking head',
-    },
+    cover: { alt: 'Placeholder art: a product on a table', motif: 'cup', tone: 'emerald', aspect: 0.8 },
+    links: [{ label: 'Work with me', href: 'https://instagram.com/dylanwang.main' }],
     body: [
       {
         type: 'p',
-        text: "UGC taught me that a follower count matters less than the quality of the video. A brand mostly wants a clip that feels like a real person actually uses the thing. I'm not doing UGC right now while I focus on school and my own content.",
+        text: 'UGC taught me that a follower count matters less than the quality of the video. A brand mostly wants a clip that feels like a real person actually uses the thing.',
       },
-      { type: 'h', text: 'Pieces' },
-      {
-        type: 'list',
-        draft: true,
-        items: [
-          'Fill in: brand, what you did (concept, shoot, edit), one honest result or lesson.',
-          'Fill in: brand, what you did, result or lesson.',
-        ],
-      },
+      { type: 'p', draft: true, text: 'Fill in: two or three finished pieces. The brand, what you did, one honest result.' },
     ],
   },
   {
     slug: 'how-i-shoot',
     title: 'How I shoot',
     kind: 'bts',
-    platform: 'multi',
-    when: 'Always changing',
-    theme: 'Showing the work behind the work',
-    summary: 'Blackmagic Camera, Apple Log, two focal lengths, and DaVinci Resolve. The whole setup on one page.',
-    inDrift: true,
-    cover: {
-      alt: 'Placeholder art: a camera viewfinder recording',
-      motif: 'viewfinder',
-      tone: 'emerald',
-      aspect: 0.8,
-      caption: 'Behind the scenes, my setup',
-    },
+    summary: 'A phone, a tiny mic, and DaVinci Resolve. I film, edit, and post everything myself.',
+    cover: { alt: 'Placeholder art: a lens', motif: 'viewfinder', tone: 'ivory', aspect: 0.8 },
+    links: [{ label: 'See the gear', href: '/archive#gear' }],
     body: [
       {
         type: 'p',
-        text: 'I keep the setup simple so I actually use it. Everything gets recorded in the Blackmagic Camera app in ProRes 422 LT, Apple Log, 4K. Then it all gets cut and graded in DaVinci Resolve Studio.',
+        text: 'I film on an iPhone 16 Pro Max with a DJI Mic Mini, then cut everything in DaVinci Resolve Studio. I keep the setup small so I actually carry it.',
       },
-      { type: 'h', text: 'Two focal lengths' },
-      {
-        type: 'list',
-        items: [
-          '24mm for b-roll. Wide enough to show where I am.',
-          '48mm for talking to camera and UGC. Closer, calmer, more flattering.',
-        ],
-      },
-      { type: 'h', text: 'Ideas' },
       {
         type: 'p',
-        text: 'Every idea goes into a Notion database with one checkbox: done or not done. That is the whole system. Anything fancier and I stop using it.',
+        text: 'I write the hook and the script myself before I film. If the first few seconds don’t work, nothing after them matters.',
       },
     ],
   },
@@ -208,6 +137,5 @@ export const CONTENT_KIND_LABEL: Record<ContentItem['kind'], string> = {
   series: 'Series',
   reel: 'Reels',
   ugc: 'UGC',
-  photo: 'Photos',
   bts: 'Behind the scenes',
 };
