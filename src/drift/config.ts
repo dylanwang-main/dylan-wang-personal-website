@@ -33,6 +33,13 @@ export const DRIFT_CONFIG = {
   tiltVariance: 1, // 0 = perfectly straight
   cornerRadius: 0.1,
 
+  // --- FAST LANE (Easter egg: keep scrolling really fast) ---
+  warpSpeed: 46, // Units per second that count as "really fast"
+  warpSpeedTouch: 30,
+  warpHoldSec: 0.7, // How long you have to keep it up
+  warpExitSpeed: 14, // Drops you back out below this
+  warpFov: 16, // Degrees the view widens
+
   // --- INTRO (first visit in a tab; repeat visits use the short version) ---
   introHoldSec: 0.55,
   introFadeSec: 0.45,

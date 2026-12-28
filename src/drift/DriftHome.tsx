@@ -12,6 +12,7 @@ import { HomeHUD } from './HomeHUD';
 import PhotoDriftCanvas from './PhotoDriftCanvas';
 import { ReducedMotionGrid } from './ReducedMotionGrid';
 import { SectionWord } from './SectionWord';
+import { SpeedNote, SpeedResult, saveTopSpeed } from './SpeedNote';
 
 export default function DriftHome() {
   usePageMeta(null);
@@ -52,6 +53,19 @@ export default function DriftHome() {
     return () => window.clearTimeout(t);
   }, []);
 
+  // Easter egg: see "FAST LANE" in config.ts
+  const [warp, setWarp] = useState(false);
+  const [speed, setSpeed] = useState<SpeedResult | null>(null);
+  const onWarp = useCallback((on: boolean, top: number) => {
+    setWarp(on);
+    setSpeed(on ? null : saveTopSpeed(top));
+  }, []);
+  useEffect(() => {
+    if (!speed) return;
+    const t = window.setTimeout(() => setSpeed(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [speed]);
+
   const onInteract = useCallback(() => setHint(false), []);
 
   const onStepSection = useCallback((s: SectionId) => {
@@ -74,7 +88,7 @@ export default function DriftHome() {
   }
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-paper">
+    <div className={`drift-ui relative h-[100dvh] w-full overflow-hidden bg-paper ${warp ? 'is-warp' : ''}`}>
       <PhotoDriftCanvas
         cards={cards}
         activeSection={active}
@@ -84,9 +98,13 @@ export default function DriftHome() {
         config={config}
         isTouch={isTouch}
         onInteract={onInteract}
+        onWarp={onWarp}
       />
       <HomeHUD showHint={hint} isTouch={isTouch} />
-      <SectionWord activeSection={active} onSelectSection={onStepSection} onOpenSection={onOpen} />
+      <div className={`transition-opacity duration-300 ${warp ? 'opacity-0' : ''}`}>
+        <SectionWord activeSection={active} onSelectSection={onStepSection} onOpenSection={onOpen} />
+      </div>
+      <SpeedNote result={speed} />
     </div>
   );
 }

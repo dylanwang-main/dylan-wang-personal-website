@@ -49,6 +49,10 @@ Set `inDrift: true` on a Work, Content, or Projects entry. It shows up in that s
 - Reduced motion (OS setting, or `?motion=reduce`) shows a calm, still grid instead.
 - Tune the feel in `src/drift/config.ts`.
 
+## The Easter egg
+
+Scroll the home page really fast and keep it up for about a second. Settings are under `FAST LANE` in `src/drift/config.ts`. Reduced motion never sees it.
+
 ## Motion on the inner pages
 
 - `src/lib/bend.ts` bows images with scroll speed. `MAX_BOW` sets how far.
