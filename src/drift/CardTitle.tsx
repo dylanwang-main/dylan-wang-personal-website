@@ -51,7 +51,7 @@ export function CardTitle({ ref }: { ref: Ref<CardTitleHandle> }) {
   return (
     <div ref={box} className="pointer-events-none absolute left-0 top-0 max-w-[300px] overflow-hidden text-base font-medium leading-snug text-ink">
       <span
-        className="block"
+        className="inline-block rounded bg-paper px-1.5"
         style={{
           transform: shown ? 'none' : 'translateY(110%)',
           opacity: shown ? 1 : 0,

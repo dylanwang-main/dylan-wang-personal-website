@@ -7,6 +7,15 @@ import { ChangelogEntry } from './types';
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-27',
+    version: '0.5',
+    title: 'Endless',
+    notes: [
+      'The home page loops forever in both directions and stops wherever you do.',
+      'The wheel is gone. The name of the section you are in sits at the bottom, and opens it.',
+    ],
+  },
+  {
+    date: '2026-12-27',
     version: '0.4',
     title: 'Still at rest, alive on scroll',
     notes: [
