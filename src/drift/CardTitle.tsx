@@ -5,9 +5,16 @@
 import { Ref, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { PlacedCard } from './cards';
+import { wrapCardZ } from './PhotoCard3D';
 
 export interface CardTitleHandle {
-  update(card: PlacedCard | undefined, camera: THREE.Camera, size: { width: number; height: number }, moving: boolean): void;
+  update(
+    card: PlacedCard | undefined,
+    camera: THREE.Camera,
+    size: { width: number; height: number },
+    moving: boolean,
+    loopLen: number
+  ): void;
 }
 
 const corner = new THREE.Vector3();
@@ -20,16 +27,17 @@ export function CardTitle({ ref }: { ref: Ref<CardTitleHandle> }) {
   const now = useRef({ text: '', shown: false, stillSince: 0 });
 
   useImperativeHandle(ref, () => ({
-    update(card, camera, size, moving) {
+    update(card, camera, size, moving, loopLen) {
       const t = performance.now();
       const n = now.current;
       if (moving) n.stillSince = t;
       const show = !!card && t - n.stillSince > 150;
       if (card && box.current) {
+        const z = wrapCardZ(card.z, camera.position.z, loopLen);
         corner.set(-card.width / 2, -card.height / 2, 0).applyEuler(turn.set(0, card.rotY, card.rotZ));
         corner.x += card.x;
         corner.y += card.y;
-        corner.z += card.z;
+        corner.z += z;
         corner.project(camera);
         const x = Math.max(20, (corner.x * 0.5 + 0.5) * size.width);
         const y = (0.5 - corner.y * 0.5) * size.height + 10;

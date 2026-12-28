@@ -4,27 +4,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SECTIONS } from '../content/site';
 import type { SectionId } from '../content/types';
-import { useIsNarrow, useIsTouch, usePageMeta, useReducedMotion } from '../lib/hooks';
+import { useIsTouch, usePageMeta, useReducedMotion } from '../lib/hooks';
 import { navigate } from '../router';
 import { buildDriftCards } from './cards';
 import { DRIFT_CONFIG } from './config';
-import { FeelTuner } from './FeelTuner';
 import { HomeHUD } from './HomeHUD';
 import PhotoDriftCanvas from './PhotoDriftCanvas';
 import { ReducedMotionGrid } from './ReducedMotionGrid';
 import { SectionWheel } from './SectionWheel';
 
-const showTuner = () =>
-  import.meta.env.DEV || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('tune'));
-
 export default function DriftHome() {
   usePageMeta(null);
   const reduced = useReducedMotion();
   const isTouch = useIsTouch();
-  const narrow = useIsNarrow();
   const cards = useMemo(() => buildDriftCards(), []);
-  const [config, setConfig] = useState(DRIFT_CONFIG);
-  // Remember which room you were in, so "back" from a page lands you there again
+  const config = DRIFT_CONFIG;
+  // Remember which section you were on, so "back" from a page lands you there again
   const [active, setActive] = useState<SectionId>(() => {
     try {
       const saved = sessionStorage.getItem('dw-room') as SectionId | null;
@@ -59,7 +54,7 @@ export default function DriftHome() {
 
   const onInteract = useCallback(() => setHint(false), []);
 
-  const onWheelSelect = useCallback((s: SectionId) => {
+  const onStepSection = useCallback((s: SectionId) => {
     setActive(s);
     setGlideKey((k) => k + 1);
     setHint(false);
@@ -90,9 +85,8 @@ export default function DriftHome() {
         isTouch={isTouch}
         onInteract={onInteract}
       />
-      <HomeHUD section={SECTIONS.find((s) => s.id === active)} showHint={hint} isTouch={isTouch} />
-      <SectionWheel activeSection={active} onSelectSection={onWheelSelect} onOpenSection={onOpen} config={config} isMobile={narrow} />
-      {showTuner() && <FeelTuner config={config} onChange={setConfig} />}
+      <HomeHUD showHint={hint} isTouch={isTouch} />
+      <SectionWheel activeSection={active} onSelectSection={onStepSection} onOpenSection={onOpen} />
     </div>
   );
 }

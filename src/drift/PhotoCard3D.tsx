@@ -1,6 +1,7 @@
 /**
  * One floating photo. Uses the real image or video when the media has a src,
- * otherwise the generated placeholder. It bends while the camera travels.
+ * otherwise the generated placeholder. It bends while the camera travels and
+ * wraps seamlessly along Z as part of the infinite loop.
  */
 import { ThreeEvent, useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -12,10 +13,9 @@ import type { Motion } from './PhotoDriftCanvas';
 
 interface Props {
   placed: PlacedCard;
-  active: boolean;
-  /** The camera has already flown past this card's room */
-  passed: boolean;
-  /** In this room or the next one over, so its photo should be loaded */
+  /** Total Z distance of the repeating section loop */
+  loopLen: number;
+  /** Near the current section (wrapping around the loop), so its photo should be loaded */
   near: boolean;
   motion: Motion;
   config: DriftConfig;
@@ -24,6 +24,16 @@ interface Props {
 }
 
 const TEX_WIDTH = 640;
+/** Units behind the camera before a card wraps back to the far horizon (invisible behind lens & inside fog) */
+const BEHIND_CAMERA_MARGIN = 10;
+
+/** Wraps a card's world Z so it always sits inside (-loopLen + margin, margin] relative to the camera */
+export function wrapCardZ(baseZ: number, cameraZ: number, loopLen: number): number {
+  const raw = baseZ - cameraZ;
+  const minRel = BEHIND_CAMERA_MARGIN - loopLen;
+  const wrapped = ((((raw - minRel) % loopLen) + loopLen) % loopLen) + minRel;
+  return cameraZ + wrapped;
+}
 
 function useCardTexture(placed: PlacedCard, near: boolean) {
   const { media } = placed.card;
@@ -105,8 +115,9 @@ function usePhotoMaterial(motion: Motion, width: number, height: number, radius:
   return material;
 }
 
-export function PhotoCard3D({ placed, active, passed, near, motion, config, onHover, onOpen }: Props) {
+export function PhotoCard3D({ placed, loopLen, near, motion, config, onHover, onOpen }: Props) {
   const mesh = useRef<THREE.Mesh>(null);
+  const relZRef = useRef(-config.focusDistance);
   const map = useCardTexture(placed, near);
   const material = usePhotoMaterial(motion, placed.width, placed.height, config.cornerRadius);
   if (material.map !== map) {
@@ -114,26 +125,46 @@ export function PhotoCard3D({ placed, active, passed, near, motion, config, onHo
     material.needsUpdate = true;
   }
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (!mesh.current) return;
     const t = state.clock.getElapsedTime();
+    const camZ = state.camera.position.z;
+
+    // Wrap smoothly along Z so scrolling feels like an endless loop
+    const z = wrapCardZ(placed.z, camZ, loopLen);
+    const relZ = z - camZ;
+    relZRef.current = relZ;
+
+    mesh.current.position.z = z;
     mesh.current.position.y = placed.y + Math.sin(t * config.idleSpeed * 2 + placed.phase) * config.idleAmpY;
 
-    // Cards appear one after another, in place
+    // Fade gently before passing through the lens and into the far horizon fog
+    const ahead = -relZ;
+    const frontFade = THREE.MathUtils.smoothstep(ahead, 2.0, 9.5);
+    const farFade = 1 - THREE.MathUtils.smoothstep(ahead, 26, 46);
+    const depthFade = frontFade * farFade;
+
+    // Cards appear one after another on first load, in place
     const k = (motion.intro - motion.introHold - placed.order * motion.introStagger) / config.introFadeSec;
     const intro = THREE.MathUtils.smoothstep(k, 0, 1);
-    material.opacity = intro < 1 ? (passed ? 0 : intro) : THREE.MathUtils.damp(material.opacity, passed ? 0 : 1, 7, delta);
+
+    material.opacity = intro * depthFade;
     mesh.current.visible = material.opacity > 0.01;
   });
 
-  // Only the room you're in should catch the pointer
+  // Any card clearly visible in front of the camera can be hovered or opened
+  const isInteractive = () => {
+    const ahead = -relZRef.current;
+    return ahead > 5 && ahead < 30 && material.opacity > 0.25;
+  };
+
   const over = (e: ThreeEvent<PointerEvent>) => {
-    if (!active) return;
+    if (!isInteractive()) return;
     e.stopPropagation();
     onHover(true);
   };
   const click = (e: ThreeEvent<MouseEvent>) => {
-    if (!active || material.opacity < 0.15) return;
+    if (!isInteractive()) return;
     e.stopPropagation();
     onOpen();
   };
