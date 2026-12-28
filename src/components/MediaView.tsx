@@ -5,7 +5,8 @@
 import { useEffect, useRef } from 'react';
 import type { Media } from '../content/types';
 import { drawArt } from '../lib/art';
-import { useInView, useReducedMotion } from '../lib/hooks';
+import { watchBend } from '../lib/bend';
+import { useInView, useReducedMotion, useSeen } from '../lib/hooks';
 
 interface Props {
   media: Media;
@@ -16,16 +17,23 @@ interface Props {
   showCaption?: boolean;
   /** Override the aspect ratio */
   aspect?: number;
+  /** Small previews: no reveal, no bend */
+  still?: boolean;
+  /** Milliseconds to wait before revealing, to stagger a row */
+  delay?: number;
 }
 
 export function ArtCanvas({
   media,
   res = 480,
   aspect,
+  play = true,
 }: {
   media: Media;
   res?: number;
   aspect?: number;
+  /** Draws itself in the first time this turns true */
+  play?: boolean | 'instant';
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const a = aspect ?? media.aspect ?? 0.8;
@@ -36,9 +44,20 @@ export function ArtCanvas({
     if (!c) return;
     c.width = res;
     c.height = Math.round(res / a);
-    drawArt(c, m);
+    if (play === 'instant') return drawArt(c, m);
+    drawArt(c, m, 0);
+    if (!play) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.max(0, Math.min(1, (now - start) / 1500));
+      drawArt(c, m, p);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [media.alt, media.motif, media.tone, res, a]);
+  }, [media.alt, media.motif, media.tone, res, a, play]);
 
   return (
     <canvas
@@ -77,7 +96,19 @@ function RealVideo({ media, aspect }: { media: Media; aspect: number }) {
   );
 }
 
-export function MediaView({ media, res, className = '', showCaption, aspect }: Props) {
+export function MediaView({ media, res, className = '', showCaption, aspect, still, delay = 0 }: Props) {
+  const box = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const pan = useRef<HTMLDivElement>(null);
+  const seen = useSeen(box);
+  const reduced = useReducedMotion();
+  const calm = still || reduced;
+
+  useEffect(() => {
+    if (calm || !frame.current || !pan.current) return;
+    return watchBend(frame.current, pan.current);
+  }, [calm]);
+
   const a = aspect ?? media.aspect ?? 0.8;
   let inner;
   if (media.src && media.kind === 'video') inner = <RealVideo media={media} aspect={a} />;
@@ -92,16 +123,16 @@ export function MediaView({ media, res, className = '', showCaption, aspect }: P
         style={{ aspectRatio: String(a) }}
       />
     );
-  else inner = <ArtCanvas media={media} res={res} aspect={aspect} />;
+  else inner = <ArtCanvas media={media} res={res} aspect={aspect} play={calm ? 'instant' : seen} />;
 
   return (
-    <figure className={`m-0 ${className}`}>
-      <div className="overflow-hidden rounded-card bg-paper-2">{inner}</div>
-      {showCaption && media.caption && (
-        <figcaption className="t-label mt-2 text-ink-3">
-          {media.caption}
-        </figcaption>
-      )}
+    <figure ref={box} className={`m-0 ${className}`}>
+      <div className={calm ? '' : `reveal ${seen ? 'is-in' : ''}`} style={{ transitionDelay: `${delay}ms` }}>
+        <div ref={frame} className="overflow-hidden rounded-card bg-paper-2">
+          <div ref={pan}>{inner}</div>
+        </div>
+      </div>
+      {showCaption && media.caption && <figcaption className="t-label mt-2 text-ink-3">{media.caption}</figcaption>}
     </figure>
   );
 }

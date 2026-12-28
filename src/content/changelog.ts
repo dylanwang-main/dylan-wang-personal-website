@@ -7,6 +7,18 @@ import { ChangelogEntry } from './types';
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-27',
+    version: '0.6',
+    title: 'The pages wake up',
+    notes: [
+      'Images on every page now bend as you scroll, like the ones on the home page.',
+      'Titles rise letter by letter, and pictures uncover and draw themselves in.',
+      'Now shows the sun or moon over San Diego at the current time.',
+      'About has a story line that draws as you scroll. Lab shows how far along each thing is.',
+      'Every page ends with my name, as wide as the screen.',
+    ],
+  },
+  {
+    date: '2026-12-27',
     version: '0.5',
     title: 'Endless',
     notes: [

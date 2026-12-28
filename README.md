@@ -49,6 +49,13 @@ Set `inDrift: true` on a Work, Content, or Lab entry. It shows up in that sectio
 - Reduced motion (OS setting, or `?motion=reduce`) shows a calm, still grid instead.
 - Tune the feel in `src/drift/config.ts`.
 
+## Motion on the inner pages
+
+- `src/lib/bend.ts` bows images with scroll speed. `MAX_BOW` sets how far.
+- `src/components/Rise.tsx` has the letter-by-letter titles. `src/components/Sky.tsx` is the San Diego sky on Now.
+- Reveals, underlines, and the "step back" hover are plain CSS in `src/index.css`.
+- Reduced motion turns all of it off.
+
 ## Brand
 
 Colors, fonts, and type sizes live at the top of `src/index.css`. Placeholder art and the 3D scene are drawn on canvas, so their colors are in `src/lib/art.ts` and `src/drift/`. Cream is the background, emerald leads, orange is a rare accent. Favor pictures over text.

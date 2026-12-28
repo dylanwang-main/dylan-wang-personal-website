@@ -34,6 +34,8 @@ type Draw = Palette & {
   disc: (cx: number, cy: number, r: number, color: string) => void;
   rect: (x: number, y: number, w: number, h: number, color: string) => void;
   ring: (cx: number, cy: number, r: number, width: number, color: string) => void;
+  /** Progress of the next shape, 0 to 1, for shapes drawn by hand */
+  next: () => number;
 };
 
 const MOTIFS: Record<ArtMotif, (d: Draw) => void> = {
@@ -41,12 +43,13 @@ const MOTIFS: Record<ArtMotif, (d: Draw) => void> = {
     disc(w * 0.5, h * 0.6, m * 0.3, c);
     rect(0, h * 0.6, w, h * 0.4, b);
   },
-  mountains: ({ x, w, h, m, d, b, c, disc }) => {
+  mountains: ({ x, w, h, m, d, b, c, disc, next }) => {
     disc(w * 0.72, h * 0.26, m * 0.07, c);
     const slope = (color: string, pts: [number, number][]) => {
+      const down = (1 - next()) * h * 0.5;
       x.fillStyle = color;
       x.beginPath();
-      pts.forEach(([px, py], i) => (i ? x.lineTo(px * w, py * h) : x.moveTo(px * w, py * h)));
+      pts.forEach(([px, py], i) => (i ? x.lineTo(px * w, py * h + down) : x.moveTo(px * w, py * h + down)));
       x.fill();
     };
     slope(b, [[0, 0.74], [0.62, 0.36], [1, 0.6], [1, 1], [0, 1]]);
@@ -85,8 +88,9 @@ const MOTIFS: Record<ArtMotif, (d: Draw) => void> = {
     disc(w * 0.62, h * 0.56, m * 0.38, b);
     ring(w * 0.62, h * 0.56, m * 0.25, m * 0.02, a);
   },
-  arch: ({ x, w, h, b, d }) => {
-    const arch = (cx: number, r: number, top: number, color: string) => {
+  arch: ({ x, w, h, b, d, next }) => {
+    const arch = (cx: number, r: number, topAt: number, color: string) => {
+      const top = topAt + (1 - next()) * (h - topAt);
       x.fillStyle = color;
       x.beginPath();
       x.moveTo(cx - r, h);
@@ -125,25 +129,34 @@ const MOTIFS: Record<ArtMotif, (d: Draw) => void> = {
     ring(w * 0.5, h * 0.5, m * 0.2, m * 0.004, b);
     disc(w * 0.5, h * 0.5, m * 0.07, c);
   },
-  dancer: ({ x, w, h, m, a, b, c, disc }) => {
+  dancer: ({ x, w, h, m, a, b, c, disc, next }) => {
     disc(w * 0.36, h * 0.62, m * 0.34, b);
     x.strokeStyle = a;
     x.lineWidth = m * 0.02;
     x.lineCap = 'round';
+    const len = (w + h) * 1.1;
+    x.setLineDash([len * next(), len * 2]);
     x.beginPath();
     x.moveTo(w * 0.2, h * 0.84);
     x.bezierCurveTo(w * 0.72, h * 0.86, w * 0.3, h * 0.34, w * 0.78, h * 0.2);
     x.stroke();
+    x.setLineDash([]);
     disc(w * 0.78, h * 0.2, m * 0.035, c);
   },
 };
 
-export function drawArt(canvas: HTMLCanvasElement, media: Media) {
+/** `progress` runs 0 to 1 and draws the shapes in one after another */
+export function drawArt(canvas: HTMLCanvasElement, media: Media, progress = 1) {
   const x = canvas.getContext('2d');
   if (!x) return;
   const w = canvas.width;
   const h = canvas.height;
   const p = TONES[media.tone ?? 'ivory'];
+  let n = 0;
+  const next = () => {
+    const t = Math.max(0, Math.min(1, progress * 1.6 - Math.min(0.6, n++ * 0.09)));
+    return 1 - Math.pow(1 - t, 4);
+  };
   x.fillStyle = p.ground;
   x.fillRect(0, 0, w, h);
   MOTIFS[media.motif]({
@@ -152,21 +165,25 @@ export function drawArt(canvas: HTMLCanvasElement, media: Media) {
     w,
     h,
     m: Math.min(w, h),
+    next,
     disc(cx, cy, r, color) {
       x.fillStyle = color;
       x.beginPath();
-      x.arc(cx, cy, r, 0, Math.PI * 2);
+      x.arc(cx, cy, r * next(), 0, Math.PI * 2);
       x.fill();
     },
     rect(rx, ry, rw, rh, color) {
       x.fillStyle = color;
-      x.fillRect(rx, ry, rw, rh);
+      // Grow along the longer side: upright shapes from the bottom, flat ones from the left
+      const g = next();
+      if (rh > rw) x.fillRect(rx, ry + rh * (1 - g), rw, rh * g);
+      else x.fillRect(rx, ry, rw * g, rh);
     },
     ring(cx, cy, r, width, color) {
       x.strokeStyle = color;
       x.lineWidth = width;
       x.beginPath();
-      x.arc(cx, cy, r, 0, Math.PI * 2);
+      x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * next());
       x.stroke();
     },
   });

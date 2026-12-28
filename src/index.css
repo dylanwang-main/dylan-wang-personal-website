@@ -184,10 +184,110 @@ a.link-dw:hover {
   }
 }
 
+/* Titles: letters rise out of the line they sit on */
+.rise-word {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  padding: 0.06em 0.04em;
+  margin: -0.06em -0.04em;
+}
+.rise-ch {
+  display: inline-block;
+  transform: translateY(115%);
+}
+.is-in .rise-ch {
+  animation: dw-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes dw-rise {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Images: uncovered from the bottom up, once */
+.reveal {
+  clip-path: inset(100% 0 0 0 round 12px);
+  transition: clip-path 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-in {
+  clip-path: inset(0 0 0 0 round 12px);
+}
+
+/* A hairline that draws itself from the left */
+.rule {
+  display: block;
+  height: 1px;
+  background: var(--color-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rule.is-in {
+  transform: none;
+}
+
+/* An underline that draws in on hover or focus */
+.draw-line {
+  background: linear-gradient(var(--color-orange), var(--color-orange)) 0 100% / 0 2px no-repeat;
+  padding-bottom: 4px;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+:is(a, button):is(:hover, :focus-visible) .draw-line,
+.draw-line.is-on {
+  background-size: 100% 2px;
+}
+
+/* In a list, the one you point at stays and the rest step back */
+@media (hover: hover) {
+  .step-back > li {
+    transition: opacity 0.35s;
+  }
+  .step-back:has(> li:hover) > li:not(:hover) {
+    opacity: 0.4;
+  }
+}
+
+.swell {
+  animation: dw-swell 7s ease-in-out infinite alternate;
+}
+@keyframes dw-swell {
+  to {
+    transform: translateX(14%) scaleX(0.8);
+  }
+}
+
+.fade-up {
+  animation: dw-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes dw-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ?motion=reduce, set by App.tsx for testing */
+html.reduce *,
+html.reduce *::before,
+html.reduce *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

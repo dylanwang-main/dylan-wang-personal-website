@@ -4,6 +4,7 @@
  * Opens with the Menu button, "/" or ⌘K / Ctrl+K. Escape closes it.
  */
 import { ArrowUpRight, X } from 'lucide-react';
+import { Rise } from './Rise';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { SECTIONS, site } from '../content/site';
@@ -108,7 +109,9 @@ export function IndexMenu() {
                         aria-current={here ? 'page' : undefined}
                         className="group inline-block py-1.5"
                       >
-                        <span className={`t-hero transition-colors ${here ? 'text-ink' : 'text-ink-3 group-hover:text-ink'}`}>{s.label}</span>
+                        <span className={`t-hero transition-colors ${here ? 'text-ink' : 'text-ink-3 group-hover:text-ink'}`}>
+                          <Rise text={s.label} delay={i * 45} step={14} />
+                        </span>
                       </Link>
                     </li>
                   );

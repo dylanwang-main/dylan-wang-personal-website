@@ -47,6 +47,19 @@ export function useInView<T extends Element>(ref: RefObject<T | null>, rootMargi
   return inView;
 }
 
+/** True from the first time the element is on screen, and it stays true */
+export function useSeen<T extends Element>(ref: RefObject<T | null>, rootMargin = '0px 0px -8% 0px') {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { rootMargin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, rootMargin, seen]);
+  return seen;
+}
+
 /** Sets <title> and the meta description for the current page */
 export function usePageMeta(title: string | null, description?: string) {
   useEffect(() => {

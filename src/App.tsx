@@ -12,6 +12,7 @@ import { LabPage } from './pages/LabPage';
 import { ChangelogPage, ColophonPage, NotFound } from './pages/MetaPages';
 import { NowPage } from './pages/NowPage';
 import { WorkDetail, WorkPage } from './pages/WorkPages';
+import { useReducedMotion } from './lib/hooks';
 import { matchPath, navigate, usePath } from './router';
 
 const DriftHome = lazy(() => import('./drift/DriftHome'));
@@ -46,6 +47,18 @@ function Splash() {
 export default function App() {
   const path = usePath();
   const lastPath = useRef(path);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('reduce', reduced);
+  }, [reduced]);
+
+  /** Move keyboard and screen-reader focus to the new page's title */
+  const onPage = () => {
+    if (lastPath.current === path) return;
+    lastPath.current = path;
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     if (REDIRECTS[path]) navigate(REDIRECTS[path], { replace: true });
@@ -64,23 +77,18 @@ export default function App() {
       <IndexMenu />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={path === '/' ? 'home' : path}
+          key={path === '/' ? 'home' : 'pages'}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: 0.35 } }}
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
-          onAnimationStart={() => {
-            // Move keyboard and screen-reader focus to the new page's title
-            if (lastPath.current === path) return;
-            lastPath.current = path;
-            document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
-          }}
+          onAnimationStart={onPage}
         >
           {path === '/' ? (
             <Suspense fallback={<Splash />}>
               <DriftHome />
             </Suspense>
           ) : (
-            <PageShell path={path}>
+            <PageShell path={path} onPage={onPage}>
               <Page path={path} />
             </PageShell>
           )}

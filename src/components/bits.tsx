@@ -74,10 +74,10 @@ export function FilterBar<T extends string>({
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
           className={`min-h-11 min-w-11 text-left text-base font-medium transition-colors ${
-            value === o.id ? 'text-ink underline decoration-orange decoration-2 underline-offset-8' : 'text-ink-3 hover:text-ink'
+            value === o.id ? 'text-ink' : 'text-ink-3 hover:text-ink'
           }`}
         >
-          {o.label}
+          <span className={`draw-line ${value === o.id ? 'is-on' : ''}`}>{o.label}</span>
           {o.count !== undefined && <span className="ml-2 tabular-nums opacity-70">{o.count}</span>}
         </button>
       ))}
