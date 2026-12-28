@@ -17,13 +17,12 @@ export interface DriftCard {
   section: SectionId;
   href: string;
   media: Media;
-  frame: number;
 }
 
 const ARCHIVE_IN_DRIFT = ['gear', 'places', 'coffee', 'listening'];
 
 export function buildDriftCards(): DriftCard[] {
-  const cards: Omit<DriftCard, 'frame'>[] = [
+  const cards: DriftCard[] = [
     ...WORK.filter((w) => w.inDrift).map((w) => ({
       id: `work-${w.slug}`,
       title: w.title,
@@ -50,38 +49,38 @@ export function buildDriftCards(): DriftCard[] {
       title: a.title,
       section: 'archive' as const,
       href: `/archive#${a.slug}`,
-      media: { alt: `Archive: ${a.title}`, motif: a.motif, inks: a.inks, aspect: 0.8, caption: `Archive · ${a.title}` } as Media,
+      media: { alt: `Archive: ${a.title}`, motif: a.motif, tone: a.tone, aspect: 0.8 } as Media,
     })),
     {
       id: 'about-tennis',
       title: 'Captain, coach, mentor',
       section: 'about',
       href: '/about',
-      media: { alt: 'About: tennis', motif: 'court', inks: ['rust', 'ochre'], aspect: 0.8, caption: 'About · where it started' },
+      media: { alt: 'About: tennis', motif: 'court', tone: 'orange', aspect: 0.8 },
     },
     {
       id: 'about-door',
       title: 'Hi, I’m Dylan',
       section: 'about',
       href: '/about',
-      media: { alt: 'About: the front door', motif: 'arch', inks: ['moss', 'ink'], aspect: 0.78, caption: 'About · the front door' },
+      media: { alt: 'About: the front door', motif: 'arch', tone: 'ivory', aspect: 0.78 },
     },
     {
       id: 'now-trolley',
       title: 'Learning San Diego by trolley',
       section: 'now',
       href: '/now',
-      media: { alt: 'Now: trolley', motif: 'trolley', inks: ['rust', 'sky'], aspect: 0.8, animated: true, caption: 'Now · getting around' },
+      media: { alt: 'Now: trolley', motif: 'trolley', tone: 'orange', aspect: 0.8, animated: true },
     },
     {
       id: 'now-sun',
       title: 'What I’m doing now',
       section: 'now',
       href: '/now',
-      media: { alt: 'Now: sunset', motif: 'sun', inks: ['ochre', 'rust'], aspect: 0.8, animated: true, caption: 'Now · San Diego' },
+      media: { alt: 'Now: sunset', motif: 'sun', tone: 'ivory', aspect: 0.8, animated: true },
     },
   ];
-  return cards.map((c, i) => ({ ...c, frame: i + 1 }));
+  return cards;
 }
 
 export interface PlacedCard {
@@ -108,9 +107,11 @@ export const bandCenter = (sectionIndex: number, cfg: DriftConfig) => -sectionIn
 export function layoutCards(cards: DriftCard[], cfg: DriftConfig, viewportAspect: number): PlacedCard[] {
   const rnd = mulberry32(20261115);
   const narrow = viewportAspect < 1;
-  const sx = narrow ? Math.max(2.4, cfg.spreadX * viewportAspect * 0.55) : cfg.spreadX * Math.min(1.15, viewportAspect / 1.75);
-  const sy = narrow ? cfg.spreadY * 1.35 : cfg.spreadY;
-  const sizeScale = narrow ? 0.62 : 1;
+  const sx = narrow ? 1.75 : cfg.spreadX * Math.min(1.15, viewportAspect / 1.75);
+  const sy = narrow ? cfg.spreadY * 0.65 : cfg.spreadY;
+  // On phones the blurb and button sit above the wheel, so the whole field moves up
+  const lift = narrow ? 1.5 : 0.25;
+  const sizeScale = narrow ? 0.52 : 1;
   const placed: PlacedCard[] = [];
 
   SECTIONS.forEach((section, si) => {
@@ -130,9 +131,10 @@ export function layoutCards(cards: DriftCard[], cfg: DriftConfig, viewportAspect
         // keep clear of the wheel (bottom center) and the very middle on the first card
         if (y < -sy * 0.45 && Math.abs(x) < sx * 0.45) score -= 0.8;
         if (Math.abs(x) < sx * 0.2 && Math.abs(y) < sy * 0.25) score -= 0.25;
-        // and the bottom corners, where the footer text lives
-        if (y < -sy * 0.55 && Math.abs(x) > sx * 0.7) score -= 0.6;
-        // and the top band, where the name and links sit
+        // and the bottom left, where the blurb and button live
+        if (y < -sy * 0.35 && x < -sx * 0.5) score -= 1;
+        // and the top left, where the name and intro sit
+        if (y > sy * 0.3 && x < -sx * 0.45) score -= 1;
         if (y > sy * 0.8) score -= 0.4;
         if (score > best.score) best = { x, y, score };
       }
@@ -148,7 +150,7 @@ export function layoutCards(cards: DriftCard[], cfg: DriftConfig, viewportAspect
       placed.push({
         card,
         x: best.x,
-        y: best.y,
+        y: best.y + lift,
         z,
         rotZ: ((deg * Math.PI) / 180) * cfg.tiltVariance,
         rotX: (rnd() * 2 - 1) * xy * cfg.tiltVariance,

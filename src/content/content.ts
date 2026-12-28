@@ -1,6 +1,6 @@
 /**
  * CONTENT: videos and photos.
- * Each piece gets a caption in this order: place · date · what was happening · credit.
+ * Each piece gets a caption in this order: place, date, what was happening, credit.
  * To use a real clip: export a short muted loop (5 to 8 s, 720p, mp4) into
  * /public/media and set cover.src + cover.kind = 'video' + cover.poster.
  * Link to the original post instead of embedding Instagram (embeds are slow and noisy).
@@ -20,10 +20,10 @@ export const CONTENT: ContentItem[] = [
     cover: {
       alt: 'Placeholder art: a torii gate at dusk',
       motif: 'torii',
-      inks: ['rust', 'ochre'],
+      tone: 'orange',
       aspect: 0.8,
       animated: true,
-      caption: 'Japan · summer 2026 · group trip · shot by me',
+      caption: 'Japan, summer 2026, group trip, shot by me',
     },
     links: [{ label: 'Watch on Instagram', href: 'https://instagram.com/dylanwang.main' }],
     body: [
@@ -39,9 +39,9 @@ export const CONTENT: ContentItem[] = [
       {
         type: 'media',
         media: [
-          { alt: 'Placeholder: street at night', motif: 'arch', inks: ['ink', 'ochre'], aspect: 0.8, caption: 'Fill in: place · date' },
-          { alt: 'Placeholder: train window', motif: 'waves', inks: ['sky', 'ink'], aspect: 0.8, animated: true, caption: 'Fill in: place · date' },
-          { alt: 'Placeholder: shrine', motif: 'torii', inks: ['moss', 'rust'], aspect: 0.8, caption: 'Fill in: place · date' },
+          { alt: 'Placeholder: street at night', motif: 'arch', tone: 'emerald', aspect: 0.8, caption: 'Fill in: place, date' },
+          { alt: 'Placeholder: train window', motif: 'waves', tone: 'ivory', aspect: 0.8, animated: true, caption: 'Fill in: place, date' },
+          { alt: 'Placeholder: shrine', motif: 'torii', tone: 'ivory', aspect: 0.8, caption: 'Fill in: place, date' },
         ],
       },
     ],
@@ -58,9 +58,9 @@ export const CONTENT: ContentItem[] = [
     cover: {
       alt: 'Placeholder art: layered granite ridges',
       motif: 'mountains',
-      inks: ['moss', 'sky'],
+      tone: 'ivory',
       aspect: 0.75,
-      caption: 'Yosemite · summer 2026 · hiking trip · shot by me',
+      caption: 'Yosemite, summer 2026, hiking trip, shot by me',
     },
     links: [{ label: 'Watch on Instagram', href: 'https://instagram.com/dylanwang.main' }],
     body: [
@@ -76,17 +76,17 @@ export const CONTENT: ContentItem[] = [
     title: 'Same video, different first second',
     kind: 'reel',
     platform: 'instagram',
-    when: '2026 · ongoing',
+    when: '2026, ongoing',
     theme: 'Learning in public',
     summary: 'I test a different hook on almost every reel and keep track of which ones hold people.',
     inDrift: true,
     cover: {
       alt: 'Placeholder art: a bar chart of retention',
       motif: 'bars',
-      inks: ['rust', 'ink'],
+      tone: 'orange',
       aspect: 0.8,
       animated: true,
-      caption: 'Instagram · 2026 · hook test log',
+      caption: 'Instagram, 2026, hook test log',
     },
     links: [{ label: 'See the reels', href: 'https://instagram.com/dylanwang.main' }],
     body: [
@@ -98,7 +98,7 @@ export const CONTENT: ContentItem[] = [
         type: 'p',
         text: 'The data side of this lives in the Lab, where I write up what I am finding. Short version so far: getting people to watch is one problem, getting them to tap my profile after is a different one.',
       },
-      { type: 'note', text: 'See the write-up: Lab · Hook tracker' },
+      { type: 'note', text: 'See the write-up: Lab, Hook tracker' },
     ],
   },
   {
@@ -106,16 +106,16 @@ export const CONTENT: ContentItem[] = [
     title: 'Eating my way around San Diego',
     kind: 'reel',
     platform: 'multi',
-    when: 'Nov 2026 · ongoing',
+    when: 'Nov 2026, ongoing',
     theme: 'Getting to know a new city',
     summary: 'Restaurant visits through TryNearby, about once a week, posted to Instagram and TikTok.',
     inDrift: true,
     cover: {
       alt: 'Placeholder art: a plate from above',
       motif: 'plate',
-      inks: ['ochre', 'rust'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'San Diego · Nov 2026 · first TryNearby visit',
+      caption: 'San Diego, Nov 2026, first TryNearby visit',
     },
     links: [
       { label: 'Instagram', href: 'https://instagram.com/dylanwang.main' },
@@ -130,7 +130,7 @@ export const CONTENT: ContentItem[] = [
         type: 'p',
         text: "I don't have a car, so every place on this list is somewhere I got to by bus or trolley. That's half the fun.",
       },
-      { type: 'list', draft: true, items: ['Fill in: restaurant · neighborhood · what to order'] },
+      { type: 'list', draft: true, items: ['Fill in: restaurant, neighborhood, what to order'] },
     ],
   },
   {
@@ -146,9 +146,9 @@ export const CONTENT: ContentItem[] = [
     cover: {
       alt: 'Placeholder art: a product on a table',
       motif: 'cup',
-      inks: ['sky', 'ochre'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'UGC sample · brand · 48mm talking head',
+      caption: 'UGC sample, brand, 48mm talking head',
     },
     body: [
       {
@@ -160,8 +160,8 @@ export const CONTENT: ContentItem[] = [
         type: 'list',
         draft: true,
         items: [
-          'Fill in: brand · what you did (concept, shoot, edit) · one honest result or lesson.',
-          'Fill in: brand · what you did · result or lesson.',
+          'Fill in: brand, what you did (concept, shoot, edit), one honest result or lesson.',
+          'Fill in: brand, what you did, result or lesson.',
         ],
       },
     ],
@@ -178,10 +178,10 @@ export const CONTENT: ContentItem[] = [
     cover: {
       alt: 'Placeholder art: a camera viewfinder recording',
       motif: 'viewfinder',
-      inks: ['ink', 'rust'],
+      tone: 'emerald',
       aspect: 0.8,
       animated: true,
-      caption: 'Behind the scenes · my setup',
+      caption: 'Behind the scenes, my setup',
     },
     body: [
       {

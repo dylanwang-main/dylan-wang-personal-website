@@ -25,7 +25,7 @@ export const NOW = {
     },
     {
       label: 'Building',
-      text: 'This website. You are looking at version 0.1.',
+      text: 'This website. You are looking at version 0.2.',
     },
     {
       label: 'Helping',

@@ -14,26 +14,27 @@ export const LAB: LabItem[] = [
     title: 'This website',
     stage: 'growing',
     started: '2026-10-24',
-    updated: '2026-11-15',
-    summary: 'A personal site that feels like a room, not a résumé. Floating photos, a wheel for a menu, and too many small details.',
+    updated: '2026-12-27',
+    summary: 'A personal site that feels like a room, not a résumé. Floating cards, a wheel for a menu, and too many small details.',
     tags: ['React', 'Three.js', 'Design'],
     inDrift: true,
     cover: {
       alt: 'Placeholder art: tilted cards floating in space',
       motif: 'grid',
-      inks: ['ink', 'rust'],
+      tone: 'emerald',
       aspect: 0.8,
       animated: true,
-      caption: 'This site · v0.1 · Nov 2026',
+      caption: 'This site, v0.2, Dec 2026',
     },
     notes: [
       'Started from two sites I love: a friend’s personal archive and a photographer’s floating gallery.',
       'Prototyped the 3D drift in Google AI Studio, then rebuilt it properly in React Three Fiber.',
       'The bottom wheel took three tries. One scroll now moves exactly one section.',
-      'v0.1: every section has a real page. Next: real photos instead of the printed placeholders.',
+      'v0.1: every section has a real page.',
+      'v0.2: the whole site moved to my brand system. Emerald, ivory, orange, and giant section names you fly through.',
     ],
     next: 'Swap the placeholder art for real photos and clips.',
-    links: [{ label: 'Changelog', href: '/changelog' }, { label: 'Colophon', href: '/colophon' }],
+    links: [{ label: 'Changelog', href: '/changelog' }, { label: 'How it’s made', href: '/colophon' }],
   },
   {
     slug: 'hook-tracker',
@@ -47,9 +48,9 @@ export const LAB: LabItem[] = [
     cover: {
       alt: 'Placeholder art: a retention bar chart',
       motif: 'bars',
-      inks: ['moss', 'ink'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'Hook tracker · reel retention, roughly',
+      caption: 'Hook tracker, reel retention, roughly',
     },
     notes: [
       'Each reel gets a row: the hook, the topic, and how it performed.',
@@ -70,9 +71,9 @@ export const LAB: LabItem[] = [
     cover: {
       alt: 'Placeholder art: a notebook sketch',
       motif: 'notebook',
-      inks: ['sky', 'ink'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'Huddle · first sketches',
+      caption: 'Huddle, first sketches',
     },
     notes: [
       'The idea: one place to pick a time and a spot with friends, without fifty messages.',
@@ -91,9 +92,9 @@ export const LAB: LabItem[] = [
     cover: {
       alt: 'Placeholder art: a checklist',
       motif: 'notebook',
-      inks: ['ochre', 'ink'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'Notion · ideas bank',
+      caption: 'Notion, ideas bank',
     },
     notes: [
       'Done or not done. I tried fancier setups with stages and tags, and I stopped opening them.',
@@ -111,9 +112,9 @@ export const LAB: LabItem[] = [
     cover: {
       alt: 'Placeholder art: three stacked blocks',
       motif: 'grid',
-      inks: ['moss', 'ochre'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'ClickUp · three spaces',
+      caption: 'ClickUp, three spaces',
     },
     notes: [
       'Academics for classes, Business for content and client work, Personal for everything else.',
@@ -132,9 +133,9 @@ export const LAB: LabItem[] = [
     cover: {
       alt: 'Placeholder art: a scatter of data points',
       motif: 'bars',
-      inks: ['sky', 'rust'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'UCSD · fall 2026',
+      caption: 'UCSD, fall 2026',
     },
     notes: [
       'Applied to DS3 projects (SpeakUp, a speech feedback tool, and ParkSmart) and to DataWorks for growth and strategy work.',
@@ -148,11 +149,4 @@ export const STAGE_LABEL: Record<LabItem['stage'], string> = {
   growing: 'Growing',
   evergreen: 'Evergreen',
   paused: 'Paused',
-};
-
-export const STAGE_GLYPH: Record<LabItem['stage'], string> = {
-  seedling: '·',
-  growing: '∴',
-  evergreen: '✳',
-  paused: '‖',
 };

@@ -1,23 +1,25 @@
 /**
  * Generated placeholder art.
  *
- * Until real photos go in, every card is a small two-ink "risograph print" drawn
- * about its topic (a court for coaching, a torii for Japan, a chart for data).
- * The same drawing feeds both the 3D drift textures and the flat pages, so the
- * whole site reads as one art direction instead of grey boxes.
+ * Until real photos go in, every card is a flat poster in the three brand colors,
+ * drawn about its topic (a court for coaching, a torii for Japan, a chart for data).
+ * The same drawing feeds both the 3D drift textures and the flat pages.
  */
-import type { ArtMotif, Ink, Media } from '../content/types';
+import type { ArtMotif, Media, Tone } from '../content/types';
 
-export const INK: Record<Ink, string> = {
-  rust: '#C0532E',
-  moss: '#4E6B45',
-  ochre: '#D9A441',
-  sky: '#4F7CA8',
-  ink: '#262420',
+interface Palette {
+  ground: string;
+  shade: string;
+  a: string;
+  b: string;
+}
+
+/** Solid colors only: one ground, one main ink, one accent. */
+const TONES: Record<Tone, Palette> = {
+  ivory: { ground: '#F5F2E9', shade: '#E4DFCF', a: '#004D35', b: '#E8793B' },
+  emerald: { ground: '#003726', shade: '#0A5F44', a: '#F5F2E9', b: '#E8793B' },
+  orange: { ground: '#E8793B', shade: '#D4662A', a: '#00301F', b: '#F5F2E9' },
 };
-
-const PAPER = '#F1ECE2';
-const PAPER_SHADE = '#E9E2D4';
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
@@ -48,49 +50,6 @@ function alpha(hex: string, a: number) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
 
-let grainTile: HTMLCanvasElement | null = null;
-function getGrain() {
-  if (grainTile) return grainTile;
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const ctx = c.getContext('2d')!;
-  const img = ctx.createImageData(128, 128);
-  const rnd = mulberry32(7);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = 120 + rnd() * 135;
-    img.data[i] = v;
-    img.data[i + 1] = v * 0.97;
-    img.data[i + 2] = v * 0.92;
-    img.data[i + 3] = rnd() < 0.5 ? 34 : 0;
-  }
-  ctx.putImageData(img, 0, 0);
-  grainTile = c;
-  return c;
-}
-
-function halftone(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  color: string,
-  spacing: number,
-  radius: (u: number, v: number) => number
-) {
-  ctx.fillStyle = color;
-  for (let yy = y; yy < y + h; yy += spacing) {
-    const row = Math.round((yy - y) / spacing);
-    for (let xx = x + (row % 2 ? spacing / 2 : 0); xx < x + w; xx += spacing) {
-      const r = radius((xx - x) / w, (yy - y) / h);
-      if (r <= 0.15) continue;
-      ctx.beginPath();
-      ctx.arc(xx, yy, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-}
-
 function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.beginPath();
   ctx.arc(x, y, Math.max(0.1, r), 0, Math.PI * 2);
@@ -111,13 +70,15 @@ type Ctx = {
   h: number;
   a: string;
   b: string;
+  /** Card background, used to cut shapes out */
+  ground: string;
+  shade: string;
   t: number;
   rnd: () => number;
 };
 
 const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
   sun({ ctx, w, h, a, b, t }) {
-    halftone(ctx, 0, 0, w, h * 0.62, alpha(b, 0.55), w / 28, (_, v) => (1 - v) * w * 0.012 + 0.4);
     const sy = h * (0.5 + Math.sin(t * 0.4) * 0.03);
     ctx.fillStyle = a;
     circle(ctx, w * 0.5, sy, w * 0.24);
@@ -170,7 +131,6 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.fillStyle = alpha(b, 0.5);
     circle(ctx, w * 0.5, h * (0.42 + Math.sin(t * 0.3) * 0.01), w * 0.3);
     ctx.fill();
-    halftone(ctx, 0, h * 0.72, w, h * 0.28, alpha(b, 0.7), w / 30, (_, v) => v * w * 0.012 + 0.3);
     ctx.fillStyle = a;
     // kasagi (top beam, slightly curved)
     ctx.beginPath();
@@ -189,7 +149,7 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.fillRect(w * 0.65, h * 0.73, w * 0.1, h * 0.03);
   },
 
-  court({ ctx, w, h, a, b, t }) {
+  court({ ctx, w, h, a, b, t, ground }) {
     ctx.fillStyle = alpha(a, 0.85);
     ctx.beginPath();
     ctx.moveTo(w * 0.3, h * 0.14);
@@ -198,8 +158,7 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.lineTo(w * 0.06, h * 0.9);
     ctx.closePath();
     ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = PAPER;
+    ctx.strokeStyle = ground;
     ctx.lineWidth = w * 0.008;
     ctx.stroke();
     const lerp = (p: number, q: number, k: number) => p + (q - p) * k;
@@ -257,7 +216,6 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.beginPath();
     ctx.ellipse(w * 0.5, h * 0.8, w * 0.3, h * 0.2, 0, Math.PI, 0);
     ctx.fill();
-    halftone(ctx, 0, 0, w, h, alpha(a, 0.18), w / 26, (u) => u * 2.2 + 0.3);
     // brackets
     ctx.strokeStyle = a;
     ctx.lineWidth = w * 0.012;
@@ -285,12 +243,12 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.stroke();
     // REC
     if (Math.floor(t * 1.4) % 2 === 0) {
-      ctx.fillStyle = INK.rust;
+      ctx.fillStyle = b;
       circle(ctx, m + w * 0.04, m + w * 0.09, w * 0.018);
       ctx.fill();
     }
     ctx.fillStyle = a;
-    ctx.font = `500 ${Math.round(w * 0.04)}px "Geist Mono", ui-monospace, monospace`;
+    ctx.font = `500 ${Math.round(w * 0.04)}px "Geist Variable", sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.fillText('REC', m + w * 0.075, m + w * 0.09);
   },
@@ -349,14 +307,13 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     }
   },
 
-  cup({ ctx, w, h, a, b, t }) {
+  cup({ ctx, w, h, a, b, t, ground, shade }) {
     const cx = w * 0.5;
     const cy = h * 0.56;
     ctx.fillStyle = alpha(a, 0.2);
     circle(ctx, cx, cy, w * 0.36);
     ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = PAPER_SHADE;
+    ctx.fillStyle = shade;
     circle(ctx, cx, cy, w * 0.24);
     ctx.fill();
     ctx.strokeStyle = a;
@@ -366,7 +323,7 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     circle(ctx, cx, cy, w * 0.19);
     ctx.fill();
     // latte heart
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = ground;
     ctx.beginPath();
     const s = w * 0.07;
     ctx.moveTo(cx, cy + s * 0.9);
@@ -393,15 +350,14 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     }
   },
 
-  arch({ ctx, w, h, a, b }) {
+  arch({ ctx, w, h, a, b, ground }) {
     const x = w * 0.24;
     const y = h * 0.16;
     const aw = w * 0.52;
     const ah = h * 0.64;
     ctx.fillStyle = a;
     ctx.fillRect(0, 0, w, h * 0.86);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = ground;
     ctx.beginPath();
     ctx.moveTo(x, y + ah);
     ctx.lineTo(x, y + aw / 2);
@@ -417,7 +373,6 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.lineTo(x - aw * 0.05, h);
     ctx.closePath();
     ctx.fill();
-    halftone(ctx, x, y, aw, ah, alpha(b, 0.5), w / 30, (u, v) => (1 - v) * u * w * 0.014);
   },
 
   grid({ ctx, w, h, a, b, t, rnd }) {
@@ -425,8 +380,8 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     for (let i = 0; i < cards; i++) {
       const cw = w * (0.18 + rnd() * 0.16);
       const chh = cw * 1.25;
-      const x = w * (0.08 + rnd() * 0.62);
-      const y = h * (0.08 + rnd() * 0.6) + Math.sin(t * 0.8 + i) * h * 0.01;
+      const x = w * (0.08 + (i % 3) * 0.26 + rnd() * 0.08);
+      const y = h * (0.08 + Math.floor(i / 3) * 0.26 + rnd() * 0.08) + Math.sin(t * 0.8 + i) * h * 0.01;
       ctx.save();
       ctx.translate(x + cw / 2, y + chh / 2);
       ctx.rotate((rnd() - 0.5) * 0.4 + Math.sin(t * 0.5 + i) * 0.02);
@@ -436,7 +391,7 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     }
   },
 
-  trolley({ ctx, w, h, a, b, t }) {
+  trolley({ ctx, w, h, a, b, t, ground }) {
     ctx.fillStyle = alpha(b, 0.4);
     circle(ctx, w * 0.75, h * 0.25, w * 0.12);
     ctx.fill();
@@ -444,8 +399,7 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.fillStyle = a;
     roundRect(ctx, x0 + w * 0.08, h * 0.42, w * 0.84, h * 0.24, w * 0.04);
     ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = ground;
     for (let i = 0; i < 5; i++) ctx.fillRect(x0 + w * (0.13 + i * 0.155), h * 0.46, w * 0.11, h * 0.08);
     ctx.fillStyle = b;
     ctx.fillRect(x0 + w * 0.08, h * 0.58, w * 0.84, h * 0.025);
@@ -465,13 +419,12 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.moveTo(0, h * 0.3);
     ctx.lineTo(w, h * 0.3);
     ctx.stroke();
-    halftone(ctx, 0, h * 0.76, w, h * 0.24, alpha(a, 0.35), w / 30, (_, v) => v * w * 0.01 + 0.4);
   },
 
-  plate({ ctx, w, h, a, b }) {
+  plate({ ctx, w, h, a, b, shade }) {
     const cx = w * 0.5;
     const cy = h * 0.52;
-    ctx.fillStyle = PAPER_SHADE;
+    ctx.fillStyle = shade;
     circle(ctx, cx, cy, w * 0.34);
     ctx.fill();
     ctx.strokeStyle = alpha(a, 0.6);
@@ -485,7 +438,7 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.fillStyle = b;
     circle(ctx, cx + w * 0.08, cy + w * 0.04, w * 0.08);
     ctx.fill();
-    ctx.fillStyle = alpha(INK.moss, 0.9);
+    ctx.fillStyle = alpha(a, 0.9);
     for (let i = 0; i < 5; i++) {
       ctx.beginPath();
       ctx.ellipse(cx + w * (0.02 + i * 0.02), cy - w * (0.1 - i * 0.015), w * 0.03, w * 0.012, i, 0, Math.PI * 2);
@@ -497,11 +450,11 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     for (let i = 0; i < 3; i++) ctx.fillRect(w * (0.072 + i * 0.012), h * 0.25, w * 0.006, h * 0.06);
   },
 
-  notebook({ ctx, w, h, a, b }) {
+  notebook({ ctx, w, h, a, b, shade }) {
     ctx.save();
     ctx.translate(w * 0.5, h * 0.5);
     ctx.rotate(-0.06);
-    ctx.fillStyle = PAPER_SHADE;
+    ctx.fillStyle = shade;
     ctx.fillRect(-w * 0.34, -h * 0.36, w * 0.68, h * 0.72);
     ctx.strokeStyle = alpha(a, 0.5);
     ctx.lineWidth = 1.5;
@@ -538,15 +491,14 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.restore();
   },
 
-  record({ ctx, w, h, a, b, t }) {
+  record({ ctx, w, h, a, b, t, ground }) {
     const cx = w * 0.5;
     const cy = h * 0.5;
     const R = w * 0.4;
     ctx.fillStyle = a;
     circle(ctx, cx, cy, R);
     ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = alpha(PAPER, 0.18);
+    ctx.strokeStyle = alpha(ground, 0.18);
     ctx.lineWidth = 1;
     for (let r = R * 0.45; r < R * 0.97; r += R * 0.04) {
       circle(ctx, cx, cy, r);
@@ -558,13 +510,13 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
     ctx.fillStyle = b;
     circle(ctx, 0, 0, R * 0.34);
     ctx.fill();
-    ctx.fillStyle = alpha(PAPER, 0.85);
+    ctx.fillStyle = alpha(ground, 0.85);
     ctx.fillRect(-R * 0.2, -R * 0.06, R * 0.24, R * 0.04);
     ctx.restore();
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = ground;
     circle(ctx, cx, cy, R * 0.035);
     ctx.fill();
-    ctx.strokeStyle = alpha(PAPER, 0.35);
+    ctx.strokeStyle = alpha(ground, 0.35);
     ctx.lineWidth = w * 0.02;
     ctx.beginPath();
     ctx.arc(cx, cy, R * 0.75, -2.4, -1.9);
@@ -621,12 +573,24 @@ const MOTIFS: Record<ArtMotif, (c: Ctx) => void> = {
 /* ------------------------------------------------------------------ */
 
 export interface DrawOptions {
-  /** Frame number shown in the corner, e.g. 7 → "No. 07" */
-  frame?: number;
-  /** Small printed label along the bottom */
-  label?: string;
+  /** Poster title, set in Anton under the drawing */
+  title?: string;
   /** Seconds, for animated motifs */
   t?: number;
+}
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 
 export function drawArt(canvas: HTMLCanvasElement, media: Media, opts: DrawOptions = {}) {
@@ -634,70 +598,40 @@ export function drawArt(canvas: HTMLCanvasElement, media: Media, opts: DrawOptio
   if (!ctx) return;
   const w = canvas.width;
   const h = canvas.height;
-  const [ia, ib] = media.inks ?? (['ink', 'rust'] as [Ink, Ink]);
-  const seed = hashString(media.alt + media.motif);
-  const rnd = mulberry32(seed);
+  const p = TONES[media.tone ?? 'ivory'];
+  const rnd = mulberry32(hashString(media.alt + media.motif));
 
   ctx.save();
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = p.ground;
   ctx.fillRect(0, 0, w, h);
 
-  // Each print gets a slightly different paper tone
-  ctx.fillStyle = alpha('#C9B99A', 0.05 + rnd() * 0.08);
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.globalCompositeOperation = 'multiply';
-  MOTIFS[media.motif]({ ctx, w, h, a: INK[ia], b: INK[ib], t: opts.t ?? 0, rnd });
-
-  // Grain and a soft vignette so it feels printed
-  ctx.globalCompositeOperation = 'multiply';
-  const pattern = ctx.createPattern(getGrain(), 'repeat');
-  if (pattern) {
-    ctx.fillStyle = pattern;
-    ctx.fillRect(0, 0, w, h);
+  let artH = h;
+  if (opts.title) {
+    const pad = w * 0.08;
+    const size = w * 0.125;
+    ctx.font = `400 ${size}px Anton, Impact, sans-serif`;
+    ctx.textBaseline = 'alphabetic';
+    const lines = wrap(ctx, opts.title.toUpperCase(), w - pad * 2);
+    const lead = size * 1.12;
+    artH = h - pad - lines.length * lead;
+    ctx.fillStyle = p.a;
+    lines.forEach((l, i) => ctx.fillText(l, pad, h - pad - (lines.length - 1 - i) * lead));
   }
-  const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
-  vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(1, 'rgba(60,45,25,0.12)');
-  ctx.fillStyle = vg;
-  ctx.fillRect(0, 0, w, h);
 
-  // Printed marks
-  ctx.globalCompositeOperation = 'source-over';
-  const fs = Math.max(9, Math.min(15, Math.round(Math.min(w, h * 0.8) * 0.026)));
-  ctx.font = `500 ${fs}px "Geist Mono", ui-monospace, monospace`;
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = alpha(INK.ink, 0.55);
-  if (opts.frame !== undefined) {
-    ctx.textAlign = 'right';
-    ctx.fillText(`No. ${String(opts.frame).padStart(2, '0')}`, w - fs * 1.4, fs * 2.2);
-  }
-  if (opts.label) {
-    ctx.textAlign = 'left';
-    const maxChars = Math.floor((w - fs * 2.8) / (fs * 0.62));
-    const text = opts.label.length > maxChars ? opts.label.slice(0, maxChars - 1) + '…' : opts.label;
-    ctx.fillText(text.toUpperCase(), fs * 1.4, h - fs * 1.4);
-  }
+  ctx.beginPath();
+  ctx.rect(0, 0, w, artH);
+  ctx.clip();
+  // Drawings are composed for upright cards. On wide ones, center them at a sensible size.
+  const aw = Math.min(w, artH * 1.15);
+  ctx.translate((w - aw) / 2, 0);
+  MOTIFS[media.motif]({ ctx, w: aw, h: artH, ...p, t: opts.t ?? 0, rnd });
   ctx.restore();
 }
 
 export function makeArtCanvas(media: Media, width: number, opts: DrawOptions = {}) {
-  const aspect = media.aspect ?? 0.8;
   const c = document.createElement('canvas');
   c.width = Math.round(width);
-  c.height = Math.round(width / aspect);
+  c.height = Math.round(width / (media.aspect ?? 0.8));
   drawArt(c, media, opts);
   return c;
-}
-
-const urlCache = new Map<string, string>();
-/** Static art as a data URL (cached), for <img> tags and CSS backgrounds */
-export function artDataUrl(media: Media, width: number, opts: DrawOptions = {}) {
-  const key = `${media.alt}|${media.motif}|${media.inks?.join()}|${media.aspect}|${width}|${opts.frame}|${opts.label}`;
-  const hit = urlCache.get(key);
-  if (hit) return hit;
-  const url = makeArtCanvas(media, width, opts).toDataURL('image/png');
-  urlCache.set(key, url);
-  return url;
 }

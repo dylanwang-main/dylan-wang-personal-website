@@ -1,11 +1,12 @@
 /**
- * Small shared pieces: draft markers, tags, stage badges, the split-flap counter.
+ * Small shared pieces: buttons, tags, filters, stage badges, draft markers.
  */
-import { ReactNode, useEffect, useState } from 'react';
+import { ArrowUpRight, LucideIcon, Pause, Repeat, Sprout, TreeDeciduous } from 'lucide-react';
+import { ReactNode } from 'react';
+import { STAGE_LABEL } from '../content/lab';
 import { site } from '../content/site';
 import type { Stage } from '../content/types';
-import { STAGE_GLYPH, STAGE_LABEL } from '../content/lab';
-import { useReducedMotion } from '../lib/hooks';
+import { Link } from '../router';
 
 /** Wraps copy that still needs Dylan's own words */
 export function Draft({ on, children }: { on?: boolean; children: ReactNode }) {
@@ -21,93 +22,97 @@ export function DraftTag({ on }: { on?: boolean }) {
   if (!on || !site.showDraftMarkers) return null;
   return (
     <span
-      className="ml-2 inline-block translate-y-[-1px] rounded-full border border-rust/50 px-1.5 py-[1px] align-middle font-mono text-[9px] uppercase tracking-[0.14em] text-rust"
+      className="t-label ml-3 inline-block rounded-full bg-orange px-2.5 py-0.5 align-middle font-sans normal-case text-orange-ink"
       title="Draft: rewrite this in your own words"
     >
-      draft
+      Draft
     </span>
   );
 }
 
 export function Tag({ children }: { children: ReactNode }) {
+  return <span className="t-label inline-block rounded-full border border-line px-3 py-1 text-ink-2">{children}</span>;
+}
+
+type Variant = 'solid' | 'outline';
+const PILL = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-medium transition-colors';
+const VARIANT: Record<Variant, string> = {
+  solid: 'bg-orange text-orange-ink hover:bg-ivory hover:text-emerald',
+  outline: 'border border-ink/50 text-ink hover:border-ink hover:bg-ink hover:text-paper',
+};
+export const pill = (v: Variant = 'solid') => `${PILL} ${VARIANT[v]}`;
+
+/** Pill link. Outside links open in a new tab and get an arrow. */
+export function ButtonLink({ to, variant, children }: { to: string; variant?: Variant; children: ReactNode }) {
+  if (!to.startsWith('/'))
+    return (
+      <a href={to} target={to.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer" className={pill(variant)}>
+        {children}
+        <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
+    );
   return (
-    <span className="inline-block rounded-full border border-line px-2 py-[2px] font-mono text-[10px] uppercase tracking-[0.1em] text-ink-2">
+    <Link to={to} className={pill(variant)}>
       {children}
-    </span>
+    </Link>
   );
 }
 
-export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
+/** A row of pill toggles for filtering a list */
+export function FilterBar<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { id: T; label: string; count?: number }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
   return (
-    <p className={`font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-3 ${className}`}>{children}</p>
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors ${
+            value === o.id ? 'border-emerald bg-emerald text-ivory' : 'border-line text-ink-2 hover:border-ink hover:text-ink'
+          }`}
+        >
+          {o.label}
+          {o.count !== undefined && <span className="ml-2 tabular-nums opacity-70">{o.count}</span>}
+        </button>
+      ))}
+    </div>
   );
 }
 
-const STAGE_COLOR: Record<Stage, string> = {
-  seedling: 'text-ochre border-ochre/50',
-  growing: 'text-moss border-moss/50',
-  evergreen: 'text-sky border-sky/50',
-  paused: 'text-ink-3 border-line',
+const STAGE_ICON: Record<Stage, LucideIcon> = {
+  seedling: Sprout,
+  growing: Repeat,
+  evergreen: TreeDeciduous,
+  paused: Pause,
 };
 
 export function StageBadge({ stage }: { stage: Stage }) {
+  const Icon = STAGE_ICON[stage];
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-[2px] font-mono text-[10px] uppercase tracking-[0.12em] ${STAGE_COLOR[stage]}`}
-    >
-      <span aria-hidden="true">{STAGE_GLYPH[stage]}</span>
+    <span className={`t-label inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${stage === 'growing' ? 'bg-emerald text-ivory' : 'bg-paper-2 text-ink'}`}>
+      <Icon size={14} aria-hidden="true" />
       {STAGE_LABEL[stage]}
     </span>
   );
 }
 
-/**
- * Split-flap counter. Each digit flips through a few values before landing,
- * staggered left to right, like an old departures board.
- */
-export function SplitFlap({ value, digits = 3, label }: { value: number; digits?: number; label?: string }) {
-  const target = String(value).padStart(digits, '0');
-  const reduced = useReducedMotion();
-  const [shown, setShown] = useState(reduced ? target : '0'.repeat(digits));
-
-  useEffect(() => {
-    if (reduced) {
-      setShown(target);
-      return;
-    }
-    let frame = 0;
-    const total = 14 + digits * 5;
-    const id = window.setInterval(() => {
-      frame += 1;
-      setShown(
-        target
-          .split('')
-          .map((d, i) => (frame >= 14 + i * 5 ? d : String((Number(d) + frame + i * 3) % 10)))
-          .join('')
-      );
-      if (frame >= total) window.clearInterval(id);
-    }, 55);
-    return () => window.clearInterval(id);
-  }, [target, digits, reduced]);
-
+/** A labelled fact, used in the side columns */
+export function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-3" aria-label={`${value}${label ? ' ' + label : ''}`}>
-      <span className="inline-flex gap-[3px]" aria-hidden="true">
-        {shown.split('').map((d, i) => (
-          <span
-            key={i}
-            className="relative inline-flex h-[1.5em] w-[1.05em] items-center justify-center overflow-hidden rounded-[3px] bg-ink font-mono text-paper"
-          >
-            {d}
-            <span className="absolute inset-x-0 top-1/2 h-px bg-paper/25" />
-          </span>
-        ))}
-      </span>
-      {label && (
-        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-2" aria-hidden="true">
-          {label}
-        </span>
-      )}
-    </span>
+    <div className="border-t border-line pt-3">
+      <dt className="t-label text-ink-3">{label}</dt>
+      <dd className="m-0 mt-1 text-base text-ink">{children}</dd>
+    </div>
   );
 }

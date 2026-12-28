@@ -26,15 +26,15 @@ export function FeelTuner({ config, onChange }: { config: DriftConfig; onChange:
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="absolute bottom-20 left-4 z-30 sm:left-9" data-no-drift-scroll="true">
+    <div className="absolute right-5 top-20 z-30 text-right sm:right-10 sm:top-24" data-no-drift-scroll="true">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="rounded-full border border-line bg-paper/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-2 hover:text-ink"
+        className="rounded-full border border-line bg-paper/90 px-3 py-1.5 t-label text-ink-2 hover:text-ink"
       >
         {open ? 'Close tuner' : 'Feel tuner'}
       </button>
       {open && (
-        <div className="mt-2 max-h-[60vh] w-[300px] overflow-y-auto rounded-[4px] border border-line bg-paper/95 p-4 shadow-xl">
+        <div className="mt-2 max-h-[60vh] w-[300px] overflow-y-auto rounded-card text-left border border-line bg-paper p-4">
           <div className="mb-3 flex gap-2">
             <button
               onClick={() => {
@@ -42,13 +42,13 @@ export function FeelTuner({ config, onChange }: { config: DriftConfig; onChange:
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1800);
               }}
-              className="rounded bg-ink px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-paper"
+              className="rounded bg-ink px-2.5 py-1 t-label text-paper"
             >
               {copied ? 'Copied' : 'Copy settings'}
             </button>
             <button
               onClick={() => onChange(DRIFT_CONFIG)}
-              className="rounded border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em]"
+              className="rounded border border-line px-2.5 py-1 t-label"
             >
               Reset
             </button>
@@ -56,7 +56,7 @@ export function FeelTuner({ config, onChange }: { config: DriftConfig; onChange:
           <div className="space-y-3">
             {SLIDERS.map((s) => (
               <label key={s.key} className="block">
-                <span className="flex justify-between font-mono text-[10.5px] text-ink-2">
+                <span className="flex justify-between t-label text-ink-2">
                   <span>{s.label}</span>
                   <span className="text-ink">{Number(config[s.key]).toFixed(s.step < 0.01 ? 3 : 2)}</span>
                 </span>
@@ -67,7 +67,7 @@ export function FeelTuner({ config, onChange }: { config: DriftConfig; onChange:
                   step={s.step}
                   value={config[s.key] as number}
                   onChange={(e) => onChange({ ...config, [s.key]: parseFloat(e.target.value) })}
-                  className="w-full accent-ink"
+                  className="w-full accent-orange"
                 />
               </label>
             ))}

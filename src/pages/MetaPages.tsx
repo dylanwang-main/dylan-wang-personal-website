@@ -1,22 +1,16 @@
 /** Colophon, changelog, and the 404 page. */
-import { Eyebrow } from '../components/bits';
+import { ButtonLink } from '../components/bits';
 import { MediaView } from '../components/MediaView';
 import { PageHeading } from '../components/PageShell';
 import { CHANGELOG } from '../content/changelog';
 import { site } from '../content/site';
-import type { ArtMotif, Ink } from '../content/types';
-import { INK } from '../lib/art';
 import { formatDate, usePageMeta } from '../lib/hooks';
-import { Link } from '../router';
+import { ReactNode } from 'react';
 
 const SWATCHES = [
-  { name: 'Paper', hex: '#F5F4F1' },
-  { name: 'Paper 2', hex: '#EEEBE4' },
-  { name: 'Ink', hex: '#1A1A1A' },
-  { name: 'Rust', hex: INK.rust },
-  { name: 'Moss', hex: INK.moss },
-  { name: 'Ochre', hex: INK.ochre },
-  { name: 'Sky', hex: INK.sky },
+  { name: 'Deep Emerald', hex: '#004D35', use: 'Leads. Backgrounds, cards, the home page.', cls: 'bg-emerald text-ivory' },
+  { name: 'Warm Ivory', hex: '#F5F2E9', use: 'Supports. Reading pages and text on green.', cls: 'border border-line bg-ivory text-emerald' },
+  { name: 'Burnt Orange', hex: '#E8793B', use: 'Accents. Buttons and a few small details.', cls: 'bg-orange text-orange-ink' },
 ];
 
 const STACK = [
@@ -24,113 +18,85 @@ const STACK = [
   ['3D', 'three.js through React Three Fiber'],
   ['Styling', 'Tailwind CSS'],
   ['Motion', 'Motion (formerly Framer Motion)'],
-  ['Type', 'Instrument Serif, Geist, Geist Mono'],
+  ['Type', 'Anton and Geist'],
   ['Prototype', 'Google AI Studio'],
   ['Built with', 'Claude'],
   ['Footage', 'Blackmagic Camera app, DaVinci Resolve Studio'],
 ];
 
 const INSPIRED = [
-  { name: 'meech213.com', why: 'The cream, the tilted floating cards, the corner tagline.', href: 'https://www.meech213.com/' },
+  { name: 'meech213.com', why: 'The tilted floating cards.', href: 'https://www.meech213.com/' },
   { name: 'zenjivz.com', why: 'A friend’s site. The numbered personal archive started here.', href: 'https://www.zenjivz.com/' },
-  { name: 'jzhao.xyz', why: 'Sections as rooms in a house.', href: 'https://jzhao.xyz/' },
+  { name: 'jzhao.xyz', why: 'Sections as rooms you move between.', href: 'https://jzhao.xyz/' },
   { name: 'maggieappleton.com', why: 'Growth stages for unfinished things.', href: 'https://maggieappleton.com/garden' },
   { name: 'sive.rs/now', why: 'The now page.', href: 'https://sive.rs/now2' },
   { name: 'wattenberger.com', why: 'Leading with the question instead of the résumé bullet.', href: 'https://wattenberger.com/' },
   { name: 'stephango.com', why: 'Having a colophon at all.', href: 'https://stephango.com/' },
 ];
 
-const MOTIFS: { motif: ArtMotif; inks: [Ink, Ink] }[] = [
-  { motif: 'torii', inks: ['rust', 'ink'] },
-  { motif: 'court', inks: ['moss', 'ochre'] },
-  { motif: 'bars', inks: ['rust', 'ink'] },
-  { motif: 'mountains', inks: ['moss', 'sky'] },
-  { motif: 'cup', inks: ['ochre', 'ink'] },
-  { motif: 'record', inks: ['ink', 'sky'] },
-];
+function Row({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-6 border-t border-line py-12 first:border-t-0 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-12">
+      <h2 className="t-section m-0">{title}</h2>
+      <div>{children}</div>
+    </section>
+  );
+}
 
 export function ColophonPage() {
-  usePageMeta('Colophon', 'How this site is made.');
+  usePageMeta('How it’s made', 'How this site is made.');
   return (
     <>
-      <PageHeading title="Colophon" intro={<p className="m-0">How this site is made, and who it borrows from.</p>} />
-      <div className="mx-auto grid max-w-6xl gap-16 px-5 sm:px-10">
-        <section>
-          <Eyebrow>Stack</Eyebrow>
-          <dl className="m-0 mt-4 border-t border-line">
+      <PageHeading title="How it’s made" intro={<p className="m-0">The colors, the type, the tools, and who this site borrows from.</p>} />
+      <div className="wrap mt-6 md:mt-12">
+        <Row title="Color">
+          <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-[6fr_3fr_2fr]">
+            {SWATCHES.map((s) => (
+              <li key={s.hex} className={`flex min-h-56 flex-col justify-between rounded-card p-6 ${s.cls}`}>
+                <span className="t-label">{s.hex}</span>
+                <span>
+                  <span className="block font-semibold">{s.name}</span>
+                  <span className="mt-1 block text-sm">{s.use}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Row>
+        <Row title="Type">
+          <div className="grid gap-8 sm:grid-cols-2">
+            <div>
+              <p className="t-hero m-0">Anton</p>
+              <p className="mb-0 mt-2 text-base text-ink-2">Headlines, always uppercase.</p>
+            </div>
+            <div>
+              <p className="m-0 text-[clamp(3rem,1.6rem+6vw,5rem)] font-semibold leading-[1.08] tracking-tight">Geist</p>
+              <p className="mb-0 mt-2 text-base text-ink-2">Everything else.</p>
+            </div>
+          </div>
+        </Row>
+        <Row title="Tools">
+          <dl className="m-0">
             {STACK.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 border-b border-line py-3 text-[15px]">
-                <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3">{k}</dt>
+              <div key={k} className="grid grid-cols-[8rem_1fr] gap-4 border-b border-line py-3 text-base first:pt-0">
+                <dt className="text-ink-3">{k}</dt>
                 <dd className="m-0">{v}</dd>
               </div>
             ))}
           </dl>
-        </section>
-
-        <section>
-          <Eyebrow>Palette</Eyebrow>
-          <p className="mt-3 max-w-xl text-[15px] text-ink-2">
-            Cream instead of white, so it feels like paper. Four print inks for the placeholder art.
-          </p>
-          <ul className="m-0 mt-6 grid list-none grid-cols-3 gap-3 p-0 sm:grid-cols-7">
-            {SWATCHES.map((s) => (
-              <li key={s.hex}>
-                <div className="aspect-square rounded-[3px] border border-line" style={{ background: s.hex }} />
-                <p className="m-0 mt-2 text-[13px]">{s.name}</p>
-                <p className="m-0 font-mono text-[10.5px] uppercase text-ink-3">{s.hex}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <Eyebrow>Type</Eyebrow>
-          <div className="mt-4 grid gap-6 border-t border-line pt-6 md:grid-cols-3">
-            <div>
-              <p className="m-0 font-serif text-[56px] leading-none">Aa</p>
-              <p className="m-0 mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">Instrument Serif · headings</p>
-            </div>
-            <div>
-              <p className="m-0 font-sans text-[56px] leading-none">Aa</p>
-              <p className="m-0 mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">Geist · body</p>
-            </div>
-            <div>
-              <p className="m-0 font-mono text-[56px] leading-none">Aa</p>
-              <p className="m-0 mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-3">Geist Mono · labels</p>
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <Eyebrow>The prints</Eyebrow>
-          <p className="mt-3 max-w-xl text-[15px] text-ink-2">
-            Until the real photos go in, every card is a small two-ink print drawn about its topic. They are generated in
-            the browser, so they cost nothing to load.
-          </p>
-          <ul className="m-0 mt-6 grid list-none grid-cols-3 gap-4 p-0 sm:grid-cols-6">
-            {MOTIFS.map((m, i) => (
-              <li key={m.motif} style={{ transform: `rotate(${i % 2 ? 2 : -2}deg)` }}>
-                <MediaView media={{ alt: `Print: ${m.motif}`, motif: m.motif, inks: m.inks, aspect: 0.8, animated: true }} res={260} frame={i + 1} />
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <Eyebrow>Borrowed from</Eyebrow>
-          <ul className="m-0 mt-4 list-none border-t border-line p-0">
+        </Row>
+        <Row title="Borrowed from">
+          <ul className="m-0 list-none p-0">
             {INSPIRED.map((s) => (
-              <li key={s.name} className="grid gap-1 border-b border-line py-3 sm:grid-cols-[14rem_1fr] sm:gap-4">
-                <a className="link-dw text-[15px] font-medium" href={s.href} target="_blank" rel="noopener noreferrer">
-                  {s.name} ↗
+              <li key={s.name} className="grid gap-1 border-b border-line py-3 text-base first:pt-0 sm:grid-cols-[14rem_1fr] sm:gap-4">
+                <a className="link-dw justify-self-start font-medium" href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.name}
                 </a>
-                <span className="text-[15px] text-ink-2">{s.why}</span>
+                <span className="text-ink-2">{s.why}</span>
               </li>
             ))}
           </ul>
-        </section>
-
-        <p className="m-0 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-3">{site.credit}.</p>
+          <p className="mb-0 mt-8 text-base text-ink-2">{site.credit}.</p>
+        </Row>
       </div>
     </>
   );
@@ -141,21 +107,18 @@ export function ChangelogPage() {
   return (
     <>
       <PageHeading title="Changelog" intro={<p className="m-0">Every meaningful change to this site, newest first.</p>} />
-      <ol className="mx-auto m-0 max-w-6xl list-none px-5 sm:px-10">
+      <ol className="wrap mb-0 mt-6 list-none md:mt-12">
         {CHANGELOG.map((c) => (
-          <li key={c.version} className="grid gap-4 border-t border-line py-10 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
+          <li key={c.version} className="grid gap-4 border-t border-line py-12 first:border-t-0 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-12">
             <div>
-              <p className="m-0 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-3">{formatDate(c.date)}</p>
-              <p className="m-0 mt-1 font-serif text-[40px] leading-none">v{c.version}</p>
+              <p className="t-section m-0">v{c.version}</p>
+              <p className="mb-0 mt-1 text-base text-ink-3">{formatDate(c.date)}</p>
             </div>
-            <div>
-              <h2 className="m-0 font-serif text-[30px] font-normal leading-tight">{c.title}</h2>
-              <ul className="m-0 mt-4 list-none space-y-2 p-0">
+            <div className="max-w-2xl">
+              <h2 className="t-sub m-0">{c.title}</h2>
+              <ul className="mb-0 mt-4 list-disc space-y-2 pl-5 text-base leading-relaxed text-ink-2 marker:text-orange">
                 {c.notes.map((n) => (
-                  <li key={n} className="grid grid-cols-[1.2rem_1fr] text-[16px] leading-relaxed text-ink-2">
-                    <span className="text-ink-3">+</span>
-                    {n}
-                  </li>
+                  <li key={n}>{n}</li>
                 ))}
               </ul>
             </div>
@@ -169,27 +132,24 @@ export function ChangelogPage() {
 export function NotFound() {
   usePageMeta('Not found');
   return (
-    <div className="mx-auto flex max-w-6xl flex-col items-start gap-10 px-5 py-20 sm:px-10 md:flex-row md:items-center">
-      <div className="w-[220px] animate-[dw-float_6s_ease-in-out_infinite]">
-        <MediaView media={{ alt: 'A lone card drifting', motif: 'waves', inks: ['sky', 'ink'], aspect: 0.8, animated: true }} res={400} label="No. 404" />
-      </div>
-      <div>
-        <Eyebrow>404</Eyebrow>
-        <h1 className="m-0 mt-2 font-serif text-[64px] font-normal leading-none tracking-tight sm:text-[96px]">
-          This one drifted off.
-        </h1>
-        <p className="mt-4 max-w-md text-[17px] text-ink-2">
-          The page you were looking for isn't here. It might have moved, or I might have deleted it during a 2am redesign.
-        </p>
-        <div className="mt-6 flex gap-5 font-mono text-[11px] uppercase tracking-[0.14em]">
-          <Link to="/" className="link-dw">
-            Back to the drift
-          </Link>
-          <Link to="/archive" className="link-dw">
-            Browse the archive
-          </Link>
+    <PageHeading
+      title="This one drifted off"
+      intro={
+        <>
+          <p className="m-0">There’s no page at this address. It may have moved or been deleted.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink to="/">Go home</ButtonLink>
+            <ButtonLink to="/archive" variant="outline">
+              Browse the archive
+            </ButtonLink>
+          </div>
+        </>
+      }
+      aside={
+        <div className="w-full max-w-[320px] md:justify-self-end">
+          <MediaView media={{ alt: 'Placeholder art: waves', motif: 'waves', tone: 'orange', animated: true }} res={600} />
         </div>
-      </div>
-    </div>
+      }
+    />
   );
 }

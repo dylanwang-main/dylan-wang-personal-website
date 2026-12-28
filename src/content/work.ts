@@ -11,17 +11,17 @@ export const WORK: WorkItem[] = [
     title: 'N10 Dance Studios',
     hook: "What does a small studio need from its website? Mostly that the schedule is right and the homepage feels like the room.",
     role: 'Website updates and upkeep',
-    when: '2026 · ongoing',
+    when: '2026, ongoing',
     tags: ['WordPress', 'Elementor', 'Video', 'Client work'],
     status: 'ongoing',
     inDrift: true,
     cover: {
       alt: 'Placeholder art: a dancer mid-turn',
       motif: 'dancer',
-      inks: ['rust', 'ink'],
+      tone: 'orange',
       aspect: 0.8,
       animated: true,
-      caption: 'N10 Dance Studios · 2026 · homepage background video',
+      caption: 'N10 Dance Studios, 2026, homepage background video',
     },
     links: [{ label: 'n10dancestudios.com', href: 'https://n10dancestudios.com' }],
     body: [
@@ -47,8 +47,8 @@ export const WORK: WorkItem[] = [
       {
         type: 'media',
         media: [
-          { alt: 'Placeholder: schedule page', motif: 'grid', inks: ['ink', 'ochre'], aspect: 1.5, caption: 'Class schedule page · before and after' },
-          { alt: 'Placeholder: homepage video', motif: 'dancer', inks: ['moss', 'rust'], aspect: 1.5, animated: true, caption: 'Homepage background loop' },
+          { alt: 'Placeholder: schedule page', motif: 'grid', tone: 'emerald', aspect: 1.5, caption: 'Class schedule page, before and after' },
+          { alt: 'Placeholder: homepage video', motif: 'dancer', tone: 'ivory', aspect: 1.5, animated: true, caption: 'Homepage background loop' },
         ],
       },
     ],
@@ -66,9 +66,9 @@ export const WORK: WorkItem[] = [
     cover: {
       alt: 'Placeholder art: a camera viewfinder',
       motif: 'viewfinder',
-      inks: ['ink', 'rust'],
+      tone: 'emerald',
       aspect: 0.8,
-      caption: 'Agency work · client shoots',
+      caption: 'Agency work, client shoots',
     },
     body: [
       {
@@ -105,9 +105,9 @@ export const WORK: WorkItem[] = [
     cover: {
       alt: 'Placeholder art: a browser window',
       motif: 'browser',
-      inks: ['sky', 'ink'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'Landing pages · 2026',
+      caption: 'Landing pages, 2026',
     },
     body: [
       {
@@ -133,7 +133,7 @@ export const WORK: WorkItem[] = [
     slug: 'coaching',
     title: 'Captain, coach, mentor',
     hook: 'Captaining JV tennis taught me more about people than about tennis.',
-    role: 'JV team captain · tennis coach · student mentor',
+    role: 'JV team captain, tennis coach, student mentor',
     when: 'High school and after',
     tags: ['Tennis', 'Coaching', 'Teaching'],
     status: 'shipped',
@@ -141,9 +141,9 @@ export const WORK: WorkItem[] = [
     cover: {
       alt: 'Placeholder art: a tennis court from above',
       motif: 'court',
-      inks: ['moss', 'ochre'],
+      tone: 'ivory',
       aspect: 0.8,
-      caption: 'JV tennis · the year I was captain',
+      caption: 'JV tennis, the year I was captain',
     },
     body: [
       {

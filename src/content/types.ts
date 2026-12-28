@@ -21,7 +21,8 @@ export type ArtMotif =
   | 'record'
   | 'dancer';
 
-export type Ink = 'rust' | 'moss' | 'ochre' | 'sky' | 'ink';
+/** Which brand color a placeholder print sits on */
+export type Tone = 'emerald' | 'ivory' | 'orange';
 
 /**
  * A picture or clip. Leave `src` empty to show generated placeholder art.
@@ -36,10 +37,10 @@ export interface Media {
   /** width / height. 0.8 = portrait 4:5, 1.78 = landscape 16:9 */
   aspect?: number;
   motif: ArtMotif;
-  inks?: [Ink, Ink];
+  tone?: Tone;
   /** Animate the placeholder art like a looping clip */
   animated?: boolean;
-  /** Caption formula: place · date · what was happening · credit */
+  /** Caption formula: place, date, what was happening, credit */
   caption?: string;
 }
 
@@ -128,7 +129,7 @@ export interface ArchiveCategory {
   title: string;
   blurb: string;
   motif: ArtMotif;
-  inks: [Ink, Ink];
+  tone: Tone;
   items: ArchiveItem[];
 }
 

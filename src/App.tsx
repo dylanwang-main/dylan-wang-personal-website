@@ -42,7 +42,7 @@ const REDIRECTS: Record<string, string> = {
 };
 
 function Splash() {
-  return <div className="fixed inset-0 bg-paper" />;
+  return <div className="fixed inset-0 bg-emerald" />;
 }
 
 export default function App() {
@@ -64,7 +64,6 @@ export default function App() {
     <>
       <Cursor />
       <IndexMenu />
-      <div className="paper-grain" aria-hidden="true" />
       {path === '/' ? (
         <Suspense fallback={<Splash />}>
           <DriftHome />
@@ -74,10 +73,10 @@ export default function App() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={path}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
             >
               <Page path={path} />
             </motion.div>

@@ -26,7 +26,6 @@ interface Props {
 const N = SECTIONS.length;
 const SEG = (2 * Math.PI) / N;
 const DRAG_THRESHOLD_PX = 6;
-const TICKS = 72;
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const wrapPi = (rad: number) => Math.atan2(Math.sin(rad), Math.cos(rad));
@@ -248,10 +247,9 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
     commitSection(mod(k, N));
   };
 
-  const D = isMobile ? 330 : 560;
+  const D = isMobile ? 360 : 560;
   const R = D / 2;
-  const inner = R * 0.46;
-  const rim = R * 0.79;
+  const rim = R * 0.78;
   const visibleH = D * config.wheelVisibleFraction;
   const activeIdx = idxOf(activeSection);
   const active = SECTIONS[activeIdx];
@@ -264,7 +262,7 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
           {SECTIONS.map((s) => (
             <li key={s.id}>
               <Link to={s.path}>
-                {s.numeral} {s.label}: {s.blurb}
+                {s.label}: {s.blurb}
               </Link>
             </li>
           ))}
@@ -274,30 +272,11 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
         {active.label}, section {activeIdx + 1} of {N}. Press Enter to open.
       </p>
 
-      {/* Active section blurb, floating just above the wheel */}
-      <div
-        className="pointer-events-none absolute left-1/2 z-[6] w-[min(94vw,520px)] -translate-x-1/2 px-10 py-6 text-center"
-        style={{
-          bottom: visibleH + (isMobile ? 4 : 10),
-          background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(245,244,241,0.94) 35%, rgba(245,244,241,0) 100%)',
-        }}
-        aria-hidden="true"
-      >
-        <p key={active.id} className="paper-halo m-0 animate-[dw-fade-up_.45s_ease-out] text-balance font-serif text-[17px] italic leading-snug text-ink-2 sm:text-[19px]">
-          {active.blurb}
-        </p>
-      </div>
-
       <div
         className="pointer-events-none absolute bottom-0 left-1/2 z-[5] -translate-x-1/2 select-none"
         style={{ width: D, height: visibleH }}
         aria-hidden="true"
       >
-        {/* Apex marker */}
-        <div className="pointer-events-none absolute -top-4 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center">
-          <div className="h-2.5 w-px bg-ink" />
-        </div>
-
         <div
           ref={wheelRef}
           data-no-drift-scroll="true"
@@ -316,40 +295,20 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
             className="h-full w-full"
             style={{ transform: `rotate(${displayAngle * (180 / Math.PI)}deg)`, transformOrigin: 'center center' }}
           >
-            <circle cx={R} cy={R} r={R - 1.5} fill="#FAF9F6" stroke="#D9D4C8" strokeWidth="1" />
-            <circle cx={R} cy={R} r={inner} fill="#F5F4F1" stroke="#D9D4C8" strokeWidth="1" />
+            <circle cx={R} cy={R} r={R - 1} fill="#003726" stroke="#2B6B55" strokeWidth="1" />
 
-            {/* Clock-like ticks around the edge */}
-            {Array.from({ length: TICKS }).map((_, i) => {
-              const a = (i / TICKS) * Math.PI * 2;
-              const major = i % (TICKS / N) === 0;
-              const r1 = R - 3;
-              const r2 = R - (major ? 15 : 8);
-              return (
-                <line
-                  key={`t${i}`}
-                  x1={R + r1 * Math.cos(a)}
-                  y1={R + r1 * Math.sin(a)}
-                  x2={R + r2 * Math.cos(a)}
-                  y2={R + r2 * Math.sin(a)}
-                  stroke={major ? '#8A857B' : '#D0CABD'}
-                  strokeWidth={major ? 1 : 0.75}
-                />
-              );
-            })}
-
-            {/* Dividers between sections */}
-            {Array.from({ length: N }).map((_, i) => {
+            {/* A small notch between sections */}
+            {SECTIONS.map((s, i) => {
               const a = i * SEG - Math.PI / 2 + SEG / 2;
               return (
                 <line
-                  key={`d${i}`}
-                  x1={R + inner * Math.cos(a)}
-                  y1={R + inner * Math.sin(a)}
-                  x2={R + (R - 18) * Math.cos(a)}
-                  y2={R + (R - 18) * Math.sin(a)}
-                  stroke="#E0DBD0"
-                  strokeWidth="1"
+                  key={`d${s.id}`}
+                  x1={R + (R - 28) * Math.cos(a)}
+                  y1={R + (R - 28) * Math.sin(a)}
+                  x2={R + (R - 10) * Math.cos(a)}
+                  y2={R + (R - 10) * Math.sin(a)}
+                  stroke="#A9C2B5"
+                  strokeWidth="1.5"
                 />
               );
             })}
@@ -377,27 +336,15 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
                   <rect x={-70} y={-26} width={140} height={52} fill="transparent" />
                   <text
                     textAnchor="middle"
-                    y={-7}
+                    y={isMobile ? 10 : 13}
                     style={{
-                      fontFamily: '"Geist Mono", ui-monospace, monospace',
-                      fontSize: isMobile ? 8.5 : 9.5,
-                      letterSpacing: '0.18em',
-                      fill: '#8A857B',
-                      opacity: isTop ? 1 : 0.55,
-                    }}
-                  >
-                    {s.numeral}
-                  </text>
-                  <text
-                    textAnchor="middle"
-                    y={isMobile ? 12 : 15}
-                    style={{
-                      fontFamily: '"Instrument Serif", Georgia, serif',
-                      fontSize: isTop ? (isMobile ? 21 : 27) : isMobile ? 16 : 20,
-                      fill: isTop ? '#1A1A1A' : '#8A857B',
-                      opacity: isTop ? 1 : 0.6,
-                      transition: 'font-size .2s, opacity .2s',
-                      transform: pulsingIndex === idx ? 'scale(1.12)' : 'scale(1)',
+                      fontFamily: 'Anton, Impact, sans-serif',
+                      textTransform: 'uppercase',
+                      fontSize: isTop ? (isMobile ? 27 : 36) : isMobile ? 18 : 24,
+                      fill: isTop ? '#F5F2E9' : '#A9C2B5',
+                      opacity: 1,
+                      transition: 'font-size .2s, fill .2s',
+                      transform: pulsingIndex === idx ? 'scale(1.06)' : 'scale(1)',
                       transformBox: 'fill-box',
                       transformOrigin: 'center',
                     }}
@@ -408,18 +355,8 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
               );
             })}
 
-            {/* Center: "open" prompt, counter-rotated so it stays upright */}
-            <g transform={`rotate(${-displayAngle * (180 / Math.PI)}, ${R}, ${R})`}>
-              <text
-                x={R}
-                y={R - inner + (isMobile ? 26 : 34)}
-                textAnchor="middle"
-                style={{ fontFamily: '"Geist Mono", ui-monospace, monospace', fontSize: isMobile ? 8.5 : 9.5, letterSpacing: '0.2em', fill: '#8A857B' }}
-              >
-                {isMobile ? 'TAP TO OPEN' : 'CLICK OR ENTER'}
-              </text>
-            </g>
           </svg>
+          <span className="pointer-events-none absolute left-1/2 top-3 h-1.5 w-8 -translate-x-1/2 rounded-full bg-orange" />
         </div>
       </div>
     </>

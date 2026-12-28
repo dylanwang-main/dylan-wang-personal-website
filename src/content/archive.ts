@@ -15,7 +15,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Gear',
     blurb: 'What I shoot and edit with. Kept small on purpose.',
     motif: 'viewfinder',
-    inks: ['ink', 'rust'],
+    tone: 'emerald',
     items: [
       { name: 'Blackmagic Camera app', oneLiner: 'Records everything. ProRes 422 LT, Apple Log, 4K.', status: 'using' },
       { name: 'DaVinci Resolve Studio', oneLiner: 'Where every video gets cut and graded.', status: 'using' },
@@ -30,7 +30,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Tools',
     blurb: 'Software that holds my life together.',
     motif: 'notebook',
-    inks: ['sky', 'ink'],
+    tone: 'ivory',
     items: [
       { name: 'Notion', oneLiner: 'Content ideas bank. One checkbox: done or not.', status: 'using' },
       { name: 'ClickUp', oneLiner: 'Three spaces: Academics, Business, Personal.', status: 'using' },
@@ -44,7 +44,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Places',
     blurb: 'Where I have been lately, and how I got there.',
     motif: 'trolley',
-    inks: ['rust', 'sky'],
+    tone: 'orange',
     items: [
       { name: 'Japan', oneLiner: 'Group trip, summer 2026. Still editing the footage.', status: 'retired', since: '2026' },
       { name: 'Yosemite', oneLiner: 'Hiking with two friends, summer 2026.', status: 'retired', since: '2026' },
@@ -58,7 +58,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Coffee',
     blurb: 'Write recipes, not adjectives. Grams, water, roaster.',
     motif: 'cup',
-    inks: ['ochre', 'ink'],
+    tone: 'ivory',
     items: [
       { name: 'Fill in: your daily order', oneLiner: 'Exactly what you get, down to the milk.', status: 'using', draft: true },
       { name: 'Fill in: a cafe near campus', oneLiner: 'Where you go to edit.', status: 'using', draft: true },
@@ -70,7 +70,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Clothing',
     blurb: 'What I actually wear most weeks.',
     motif: 'arch',
-    inks: ['moss', 'ink'],
+    tone: 'ivory',
     items: [
       { name: 'Fill in: the piece you wear the most', oneLiner: 'Why it never leaves the rotation.', status: 'using', draft: true },
       { name: 'Fill in: a brand you keep coming back to', oneLiner: 'One sentence on why.', status: 'using', draft: true },
@@ -82,7 +82,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Fragrance',
     blurb: 'Notes, seasons, and the one that gets compliments.',
     motif: 'sun',
-    inks: ['ochre', 'rust'],
+    tone: 'ivory',
     items: [
       { name: 'Fill in: your signature', oneLiner: 'When you wear it, and what it smells like to you.', status: 'using', draft: true },
       { name: 'Fill in: a retired favorite', oneLiner: 'Why you stopped.', status: 'retired', draft: true },
@@ -94,7 +94,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Watching',
     blurb: 'Films and shows I think about after.',
     motif: 'record',
-    inks: ['ink', 'sky'],
+    tone: 'emerald',
     items: [
       { name: 'Fill in: a movie you rewatch', oneLiner: 'What you notice every time.', status: 'using', draft: true },
       { name: 'Fill in: a creator whose editing you study', oneLiner: 'What you steal from them.', status: 'using', draft: true },
@@ -106,7 +106,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Listening',
     blurb: 'Albums, artists, and what I edit to.',
     motif: 'record',
-    inks: ['rust', 'ink'],
+    tone: 'orange',
     items: [
       { name: 'Fill in: editing album', oneLiner: 'What plays while you cut.', status: 'using', draft: true },
       { name: 'Fill in: an artist you found this year', oneLiner: 'Where you heard them first.', status: 'using', draft: true },
@@ -117,7 +117,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Reading',
     blurb: 'Books, newsletters, and Substacks.',
     motif: 'notebook',
-    inks: ['moss', 'rust'],
+    tone: 'ivory',
     items: [
       { name: 'Fill in: a book that changed how you work', oneLiner: 'The one idea you kept.', status: 'retired', draft: true },
       { name: 'Fill in: a newsletter you actually open', oneLiner: 'Why it earns the open.', status: 'using', draft: true },
