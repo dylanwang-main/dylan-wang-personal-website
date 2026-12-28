@@ -1,5 +1,4 @@
 /** Everything flat on top of the 3D home page. Kept to a name, a menu, and one button. */
-import { pill } from '../components/bits';
 import { MenuButton } from '../components/PageShell';
 import { site, type SectionDef } from '../content/site';
 import { Link } from '../router';
@@ -26,7 +25,7 @@ export function HomeHUD({ section, isTouch, showHint }: { section?: SectionDef; 
           </p>
           <Link
             to={section.path}
-            className={`${pill()} pointer-events-auto absolute bottom-5 left-1/2 min-h-11 -translate-x-1/2 sm:bottom-10`}
+            className="pointer-events-auto absolute bottom-4 left-1/2 inline-flex min-h-11 min-w-20 -translate-x-1/2 items-center justify-center text-base font-medium text-emerald underline decoration-orange decoration-2 underline-offset-8 hover:decoration-emerald sm:bottom-10"
           >
             Open<span className="sr-only-dw"> {section.label}</span>
           </Link>

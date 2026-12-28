@@ -25,17 +25,6 @@ const TONES: Record<Tone, Palette> = {
   orange: { ground: '#E8793B', a: '#F5F2E9', b: '#DB6A2D', c: '#004D35', d: '#C95B20' },
 };
 
-export function mulberry32(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 type Draw = Palette & {
   x: CanvasRenderingContext2D;
   w: number;

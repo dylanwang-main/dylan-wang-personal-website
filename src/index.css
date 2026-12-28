@@ -119,14 +119,6 @@ html.is-drift #root {
   height: 100%;
 }
 
-/* Hide the system cursor everywhere while the custom cursor is drawing its replacement. */
-html.has-custom-cursor,
-html.has-custom-cursor *,
-html.has-custom-cursor *::before,
-html.has-custom-cursor *::after {
-  cursor: none !important;
-}
-
 /* Long-form text on inner pages */
 .prose-dw p {
   margin: 0 0 1.05em;
@@ -177,14 +169,18 @@ a.link-dw:hover {
   border: 0;
 }
 
-@keyframes dw-fade-up {
+/* Lines that wipe up into place, once */
+.wipe {
+  animation: dw-wipe 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes dw-wipe {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.5em);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    clip-path: inset(-0.2em -0.2em -0.2em -0.2em);
+    transform: none;
   }
 }
 

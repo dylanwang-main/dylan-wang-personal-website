@@ -8,7 +8,6 @@ import { LAB } from '../content/lab';
 import { SECTIONS } from '../content/site';
 import type { Media, SectionId } from '../content/types';
 import { WORK } from '../content/work';
-import { mulberry32 } from '../lib/art';
 import type { DriftConfig } from './config';
 
 export interface DriftCard {
@@ -88,84 +87,73 @@ export interface PlacedCard {
   x: number;
   y: number;
   z: number;
-  rotX: number;
   rotY: number;
   rotZ: number;
   width: number;
   height: number;
   phase: number;
-  stagger: number;
+  /** Place in the room, which is also the order cards appear in */
+  order: number;
 }
 
 export const bandCenter = (sectionIndex: number, cfg: DriftConfig) => -sectionIndex * cfg.bandSpacing;
 
 /**
- * Places each card inside its section's depth band. Within a band, positions
- * are picked with best-candidate sampling so cards spread out instead of piling
- * up, and the bottom-center (where the wheel sits) is avoided.
+ * Hand-set places in a room. x and y run from -1 to 1 across the screen, w is a
+ * share of the screen height. Slots past x = 1 are cropped by the edge on purpose.
+ * Side cards are bigger and turn inward, as if you're standing inside a curve.
  */
-export function layoutCards(cards: DriftCard[], cfg: DriftConfig, viewportAspect: number): PlacedCard[] {
-  const rnd = mulberry32(20261115);
-  const narrow = viewportAspect < 1;
-  const sx = narrow ? 1.75 : cfg.spreadX * Math.min(1.15, viewportAspect / 1.75);
-  const sy = narrow ? cfg.spreadY * 0.95 : cfg.spreadY;
-  // Lift the field so it clears the wheel
-  const lift = narrow ? 0.9 : 0.7;
-  const sizeScale = narrow ? 0.5 : 1;
-  const placed: PlacedCard[] = [];
+interface Slot {
+  x: number;
+  y: number;
+  w: number;
+  turn: number;
+  tilt: number;
+}
+const THREE_UP: Slot[] = [
+  { x: -0.56, y: 0.02, w: 0.36, turn: 8, tilt: 0.8 },
+  { x: 0.03, y: 0.33, w: 0.27, turn: 0, tilt: -0.6 },
+  { x: 0.6, y: -0.1, w: 0.36, turn: -8, tilt: -1 },
+  { x: 1.12, y: 0.32, w: 0.28, turn: -10, tilt: 1.2 },
+  { x: -1.1, y: -0.62, w: 0.26, turn: 10, tilt: -1.2 },
+];
+const TWO_UP: Slot[] = [
+  { x: -0.34, y: 0.1, w: 0.4, turn: 6, tilt: 0.6 },
+  { x: 0.42, y: 0.26, w: 0.29, turn: -7, tilt: -0.8 },
+];
+const PHONE: Slot[] = [
+  { x: -0.1, y: 0.26, w: 0.33, turn: 3, tilt: 0.6 },
+  { x: 0.86, y: -0.41, w: 0.19, turn: -6, tilt: -1 },
+  { x: -0.84, y: -0.46, w: 0.17, turn: 6, tilt: 1 },
+];
 
-  SECTIONS.forEach((section, si) => {
+/** Cards that don't get a slot simply stay on their section's page. */
+export function layoutCards(cards: DriftCard[], cfg: DriftConfig, aspect: number): PlacedCard[] {
+  const halfH = Math.tan((cfg.cameraFov * Math.PI) / 360) * cfg.focusDistance;
+  const halfW = halfH * aspect;
+  const phone = aspect < 0.9;
+  // Keep gaps between cards on narrower windows
+  const fit = phone ? Math.min(1, aspect / 0.46) : Math.min(1, aspect / 1.6);
+  const rad = Math.PI / 180;
+
+  return SECTIONS.flatMap((section, si) => {
     const group = cards.filter((c) => c.section === section.id);
-    const center = bandCenter(si, cfg);
-    const inBand: { x: number; y: number; z: number }[] = [];
-
-    group.forEach((card, gi) => {
-      let best = { x: 0, y: 0, score: -Infinity };
-      for (let k = 0; k < 40; k++) {
-        const x = (rnd() * 2 - 1) * sx;
-        const y = (rnd() * 2 - 1) * sy;
-        let minD = Infinity;
-        for (const p of inBand) minD = Math.min(minD, Math.hypot((x - p.x) / sx, (y - p.y) / sy));
-        if (!inBand.length) minD = 1 - Math.hypot(x / sx, y / sy) * 0.3;
-        let score = minD;
-        // keep clear of the wheel (bottom center) and the very middle on the first card
-        if (y < -sy * 0.45 && Math.abs(x) < sx * 0.45) score -= 0.8;
-        if (Math.abs(x) < sx * 0.2 && Math.abs(y) < sy * 0.25) score -= 0.25;
-        if (y > sy * 0.8) score -= 0.4;
-        // and the top left, where the name sits
-        if (y > sy * 0.4 && x < -sx * 0.5) score -= 1;
-        if (score > best.score) best = { x, y, score };
-      }
-      const z = center + cfg.bandDepth / 2 - (gi / Math.max(1, group.length - 1 || 1)) * cfg.bandDepth + (rnd() - 0.5) * 1.5;
-      inBand.push({ x: best.x, y: best.y, z });
-
-      const deg = rnd() * cfg.tiltSubtleMax * (rnd() < 0.5 ? -1 : 1);
-      const xy = (2 * Math.PI) / 180;
-      const width = cfg.cardBaseWidth * sizeScale * (1 + (rnd() * 2 - 1) * cfg.cardSizeJitter);
-      const aspect = card.media.aspect ?? 0.8;
-
-      placed.push({
+    const slots = phone ? PHONE : group.length < 3 ? TWO_UP : THREE_UP;
+    return group.slice(0, slots.length).map((card, i) => {
+      const s = slots[i];
+      const width = s.w * 2 * halfH * fit * cfg.cardScale;
+      return {
         card,
-        x: best.x,
-        y: best.y + lift,
-        z,
-        rotZ: ((deg * Math.PI) / 180) * cfg.tiltVariance,
-        rotX: (rnd() * 2 - 1) * xy * cfg.tiltVariance,
-        rotY: (rnd() * 2 - 1) * xy * cfg.tiltVariance,
+        x: s.x * halfW,
+        y: s.y * halfH,
+        z: bandCenter(si, cfg),
+        rotY: s.turn * rad * cfg.tiltVariance,
+        rotZ: s.tilt * rad * cfg.tiltVariance,
         width,
-        height: width / aspect,
-        phase: rnd() * Math.PI * 2,
-        stagger: 0,
-      });
+        height: width / (card.media.aspect ?? 0.8),
+        phase: i * 2.1 + si,
+        order: i,
+      };
     });
   });
-
-  // Intro: nearest cards appear first
-  const zs = placed.map((p) => p.z);
-  const zMax = Math.max(...zs);
-  const zMin = Math.min(...zs);
-  placed.forEach((p) => {
-    p.stagger = ((zMax - p.z) / Math.max(1, zMax - zMin)) * cfg.introStaggerSec;
-  });
-  return placed;
 }

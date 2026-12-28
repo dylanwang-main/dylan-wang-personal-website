@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Blocks } from '../components/Blocks';
-import { ButtonLink, DraftTag, Fact, FilterBar } from '../components/bits';
-import { MediaView } from '../components/MediaView';
-import { PageHeading } from '../components/PageShell';
+import { ButtonLink, DraftTag, FilterBar } from '../components/bits';
+import { BackLink, PageHeading } from '../components/PageShell';
+import { ProjectGallery } from '../components/ProjectGallery';
 import { Tile } from '../components/Tile';
 import { CONTENT, CONTENT_KIND_LABEL, contentBySlug } from '../content/content';
 import { sectionById } from '../content/site';
@@ -56,36 +55,24 @@ export function ContentDetail({ slug }: { slug: string }) {
 
   return (
     <article>
-      <PageHeading
-        back={{ to: '/content', label: 'Content' }}
-        title={
-          <>
-            {c.title}
-            <DraftTag on={c.draft} />
-          </>
-        }
-      />
-      <div className="wrap grid gap-12 md:grid-cols-2 md:gap-24">
-        <MediaView media={c.cover} res={1100} />
-        <div className="md:sticky md:top-28 md:self-start">
-          <p className="t-sub mb-8 mt-0">{c.summary}</p>
-          <Blocks blocks={c.body} />
-          <dl className="mb-0 mt-10 grid grid-cols-2 gap-6">
-            <Fact label="Kind">{CONTENT_KIND_LABEL[c.kind]}</Fact>
-            <Fact label="When">{c.when}</Fact>
-          </dl>
-          {c.links?.length ? (
-            <div className="mt-8 flex flex-wrap gap-3">
-              {c.links.map((l, i) => (
-                <ButtonLink key={l.href} to={l.href} variant={i ? 'outline' : 'solid'}>
-                  {l.label}
-                </ButtonLink>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </div>
-      <NextUp to={`/content/${next.slug}`} title={next.title} />
+      <ProjectGallery cover={c.cover} blocks={c.body}>
+        <BackLink to="/content">Content</BackLink>
+        <h1 tabIndex={-1} className="t-section wipe m-0 outline-none">
+          {c.title}
+          <DraftTag on={c.draft} />
+        </h1>
+        <p className="mb-0 mt-4 text-lg leading-relaxed text-ink-2">{c.summary}</p>
+        {c.links?.length ? (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {c.links.map((l, i) => (
+              <ButtonLink key={l.href} to={l.href} variant={i ? 'outline' : 'solid'}>
+                {l.label}
+              </ButtonLink>
+            ))}
+          </div>
+        ) : null}
+      </ProjectGallery>
+      <NextUp to={`/content/${next.slug}`} title={next.title} media={next.cover} />
     </article>
   );
 }

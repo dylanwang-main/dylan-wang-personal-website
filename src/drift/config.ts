@@ -11,41 +11,40 @@
  * room; scrolling through the space turns the wheel to match.
  */
 export const DRIFT_CONFIG = {
+  // The idea behind every number here: still at rest, alive on scroll.
+
   // --- CAMERA & SCROLL ---
   cameraFov: 46,
-  scrollSensitivity: 0.014, // How far one scroll tick travels
+  scrollSensitivity: 0.028, // How far one scroll tick travels
   scrollDamping: 3.6, // Higher = camera catches up to scroll faster
+  settleDelayMs: 260, // Pause after scrolling before it glides to the nearest room
+  settleBias: 0.12, // How far into a room counts as "going there" (0.12 = a light scroll is enough)
   focusDistance: 16, // How far in front of a room the camera parks
-
-  // --- ROOMS (depth bands) ---
   bandSpacing: 16, // Distance between rooms
-  bandDepth: 9, // How deep each room is
-  spreadX: 8.2, // Half-width of the field (scaled down on narrow screens)
-  spreadY: 3.1, // Half-height of the field
 
-  // --- PARALLAX ---
-  parallaxX: 1.3,
-  parallaxY: 0.8,
-  parallaxDamping: 2.6,
+  // --- BEND (photos curve while you travel, flat when you stop) ---
+  bendAmount: 0.05, // Curve per unit of camera speed
+  bendMax: 1.3, // Deepest curve, in world units
+  bendDamping: 8, // Higher = flattens sooner
 
-  // --- IDLE FLOAT ---
-  idleSpeed: 0.55,
-  idleAmpY: 0.12,
-  idleAmpX: 0.05,
-  idleTilt: 0.008,
+  // --- MOUSE (barely there) ---
+  parallaxX: 0.35,
+  parallaxY: 0.2,
+  parallaxDamping: 2,
+
+  // --- IDLE BREATH ---
+  idleSpeed: 0.3,
+  idleAmpY: 0.025, // Under 2px each way
 
   // --- CARDS ---
-  cardBaseWidth: 3.0,
-  cardSizeJitter: 0.3, // 0.3 = sizes vary ±30%
-  tiltSubtleMax: 2.5, // degrees. Low, so it stays calm
-  tiltVariance: 1.0,
-  hoverScale: 1.04,
-  inactiveOpacity: 1, // Cards further in. Distance fades them into the cream
+  cardScale: 1,
+  tiltVariance: 1, // 0 = perfectly straight
+  cornerRadius: 0.1,
 
-  // --- INTRO ---
-  introHoldSec: 0.4, // A beat of empty cream first
-  introFadeSec: 1.1,
-  introStaggerSec: 0.6,
+  // --- INTRO (first visit in a tab; repeat visits use the short version) ---
+  introHoldSec: 0.6,
+  introFadeSec: 0.45,
+  introStaggerSec: 0.18, // Gap between one card and the next
 
   // --- WHEEL ---
   wheelSensitivity: 0.0028, // Higher = a smaller flick steps one section

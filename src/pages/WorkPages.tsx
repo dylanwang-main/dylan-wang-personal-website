@@ -1,10 +1,10 @@
-import { ArrowRight } from 'lucide-react';
-import { Blocks } from '../components/Blocks';
-import { ButtonLink, DraftTag, Fact } from '../components/bits';
+import { ButtonLink, DraftTag } from '../components/bits';
 import { MediaView } from '../components/MediaView';
-import { PageHeading } from '../components/PageShell';
+import { BackLink, PageHeading } from '../components/PageShell';
+import { ProjectGallery } from '../components/ProjectGallery';
 import { Tile } from '../components/Tile';
 import { sectionById } from '../content/site';
+import type { Media } from '../content/types';
 import { WORK, workBySlug } from '../content/work';
 import { usePageMeta } from '../lib/hooks';
 import { Link } from '../router';
@@ -44,48 +44,35 @@ export function WorkDetail({ slug }: { slug: string }) {
 
   return (
     <article>
-      <PageHeading
-        back={{ to: '/work', label: 'Work' }}
-        title={
-          <>
-            {w.title}
-            <DraftTag on={w.draft} />
-          </>
-        }
-      />
-      <div className="wrap">
-        <MediaView media={w.cover} res={1600} aspect={1.9} />
-      </div>
-      <div className="wrap mt-12 grid gap-12 md:mt-16 md:grid-cols-[minmax(0,8fr)_minmax(0,3fr)] md:gap-24">
-        <div className="max-w-2xl">
-          <p className="t-sub mb-8 mt-0">{w.hook}</p>
-          <Blocks blocks={w.body} />
-        </div>
-        <aside>
-          <dl className="m-0 grid grid-cols-2 gap-6 md:grid-cols-1">
-            <Fact label="Role">{w.role}</Fact>
-            <Fact label="When">{w.when}</Fact>
-          </dl>
-          {w.links?.map((l) => (
-            <div key={l.href} className="mt-6">
-              <ButtonLink to={l.href} variant="outline">
-                {l.label}
-              </ButtonLink>
-            </div>
-          ))}
-        </aside>
-      </div>
-      <NextUp to={`/work/${next.slug}`} title={next.title} />
+      <ProjectGallery cover={w.cover} blocks={w.body} aspect={1.25}>
+        <BackLink to="/work">Work</BackLink>
+        <h1 tabIndex={-1} className="t-section wipe m-0 outline-none">
+          {w.title}
+          <DraftTag on={w.draft} />
+        </h1>
+        <p className="mb-0 mt-4 text-lg leading-relaxed text-ink-2">{w.hook}</p>
+        {w.links?.map((l) => (
+          <div key={l.href} className="mt-6">
+            <ButtonLink to={l.href} variant="outline">
+              {l.label}
+            </ButtonLink>
+          </div>
+        ))}
+      </ProjectGallery>
+      <NextUp to={`/work/${next.slug}`} title={next.title} media={next.cover} />
     </article>
   );
 }
 
-export function NextUp({ to, title }: { to: string; title: string }) {
+/** Next project, with a small preview that shows on hover or focus (always on touch) */
+export function NextUp({ to, title, media }: { to: string; title: string; media: Media }) {
   return (
     <div className="wrap mt-16 md:mt-24">
-      <Link to={to} aria-label={`Next: ${title}`} className="group flex items-center justify-between gap-6 border-t border-line pt-8">
+      <Link to={to} aria-label={`Next: ${title}`} className="group flex min-h-36 items-center justify-between gap-6 border-t border-line pt-8">
         <span className="t-section">{title}</span>
-        <ArrowRight size={32} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-1" />
+        <span className="w-20 shrink-0 transition-opacity duration-300 md:w-24 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
+          <MediaView media={{ ...media, alt: '' }} res={260} aspect={0.8} />
+        </span>
       </Link>
     </div>
   );

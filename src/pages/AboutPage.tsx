@@ -14,7 +14,7 @@ export function AboutPage() {
           <MediaView media={{ alt: 'Placeholder for a portrait of Dylan', motif: 'arch', tone: 'emerald' }} res={1100} aspect={0.85} />
         </div>
         <div>
-          <h1 className="t-hero m-0">{ABOUT.headline}</h1>
+          <h1 tabIndex={-1} className="t-hero wipe m-0 outline-none">{ABOUT.headline}</h1>
           <p className="mb-0 mt-6 max-w-md text-lg leading-relaxed text-ink-2">{ABOUT.intro[0]}</p>
           <div id="hello" className="mt-8 scroll-mt-28">
             <ButtonLink to={site.socials[0].href}>Say hi</ButtonLink>

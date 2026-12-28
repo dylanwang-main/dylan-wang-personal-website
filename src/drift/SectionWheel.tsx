@@ -52,25 +52,18 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
   const lastSectionIndexRef = useRef(idxOf(activeSection));
 
   const [displayAngle, setDisplayAngle] = useState(0);
-  const [pulsingIndex, setPulsingIndex] = useState<number | null>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
 
   const latest = useRef({ onSelectSection, onOpenSection, config });
   latest.current = { onSelectSection, onOpenSection, config };
-
-  const pulse = useCallback((idx: number) => {
-    setPulsingIndex(idx);
-    window.setTimeout(() => setPulsingIndex((curr) => (curr === idx ? null : curr)), 280);
-  }, []);
 
   const commitSection = useCallback(
     (idx: number) => {
       if (lastSectionIndexRef.current === idx) return;
       lastSectionIndexRef.current = idx;
       latest.current.onSelectSection(SECTIONS[idx].id);
-      pulse(idx);
     },
-    [pulse]
+    []
   );
 
   const stepBy = useCallback(
@@ -104,9 +97,8 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
     if (sectionIndexForAngle(targetRef.current) !== idx) {
       retarget(idx);
       lastSectionIndexRef.current = idx;
-      pulse(idx);
     }
-  }, [activeSection, retarget, pulse]);
+  }, [activeSection, retarget]);
 
   // Critically damped spring toward the target, so it settles without bounce
   useEffect(() => {
@@ -293,23 +285,8 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
             className="h-full w-full"
             style={{ transform: `rotate(${displayAngle * (180 / Math.PI)}deg)`, transformOrigin: 'center center' }}
           >
-            <circle cx={R} cy={R} r={R - 1} fill="#F5F2E9" stroke="#C9C9B8" strokeWidth="1" />
-
-            {/* A small notch between sections */}
-            {SECTIONS.map((s, i) => {
-              const a = i * SEG - Math.PI / 2 + SEG / 2;
-              return (
-                <line
-                  key={`d${s.id}`}
-                  x1={R + (R - 14) * Math.cos(a)}
-                  y1={R + (R - 14) * Math.sin(a)}
-                  x2={R + (R - 1) * Math.cos(a)}
-                  y2={R + (R - 1) * Math.sin(a)}
-                  stroke="#A9B3A3"
-                  strokeWidth="1"
-                />
-              );
-            })}
+            {/* Same cream as the page: it only keeps photos from showing behind the words */}
+            <circle cx={R} cy={R} r={R - 1} fill="#F5F2E9" />
 
             {SECTIONS.map((s, idx) => {
               const base = idx * SEG - Math.PI / 2;
@@ -338,13 +315,9 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
                     style={{
                       fontFamily: 'Anton, Impact, sans-serif',
                       textTransform: 'uppercase',
-                      fontSize: isTop ? (isMobile ? 22 : 28) : isMobile ? 15 : 18,
-                      fill: isTop ? '#004D35' : '#8D9A8C',
-                      opacity: 1,
+                      fontSize: isTop ? (isMobile ? 24 : 32) : isMobile ? 16 : 20,
+                      fill: isTop ? '#004D35' : '#5C6F66',
                       transition: 'font-size .2s, fill .2s',
-                      transform: pulsingIndex === idx ? 'scale(1.06)' : 'scale(1)',
-                      transformBox: 'fill-box',
-                      transformOrigin: 'center',
                     }}
                   >
                     {s.label}
@@ -354,7 +327,7 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
             })}
 
           </svg>
-          <span className="pointer-events-none absolute left-1/2 -top-[3px] h-[7px] w-[7px] -translate-x-1/2 rounded-full bg-orange" />
+          <span className="pointer-events-none absolute left-1/2 top-1.5 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-orange" />
         </div>
       </div>
     </>

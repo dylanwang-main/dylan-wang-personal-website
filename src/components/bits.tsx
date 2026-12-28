@@ -1,5 +1,5 @@
 /**
- * Small shared pieces: buttons, filters, facts, draft markers.
+ * Small shared pieces: buttons, filters, draft markers.
  */
 import { ArrowUpRight } from 'lucide-react';
 import { ReactNode } from 'react';
@@ -81,16 +81,6 @@ export function FilterBar<T extends string>({
           {o.count !== undefined && <span className="ml-2 tabular-nums opacity-70">{o.count}</span>}
         </button>
       ))}
-    </div>
-  );
-}
-
-/** A labelled fact, used in the side columns */
-export function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="border-t border-line pt-3">
-      <dt className="t-label text-ink-3">{label}</dt>
-      <dd className="m-0 mt-1 text-base text-ink">{children}</dd>
     </div>
   );
 }
