@@ -51,18 +51,25 @@ export function buildDriftCards(): DriftCard[] {
       media: { alt: `Archive: ${a.title}`, motif: a.motif, tone: a.tone, aspect: 0.8 } as Media,
     })),
     {
-      id: 'about-tennis',
-      title: 'The story so far',
-      section: 'about',
-      href: '/about',
-      media: { alt: 'About: the story so far', motif: 'waves', tone: 'emerald', aspect: 0.8 },
-    },
-    {
       id: 'about-door',
       title: 'Hi, I’m Dylan',
       section: 'about',
       href: '/about',
-      media: { alt: 'About: the front door', motif: 'arch', tone: 'ivory', aspect: 0.8 },
+      media: { alt: 'About: the front door', motif: 'arch', tone: 'emerald', aspect: 0.8 },
+    },
+    {
+      id: 'about-story',
+      title: 'The story so far',
+      section: 'about',
+      href: '/about#story',
+      media: { alt: 'About: the story so far', motif: 'waves', tone: 'ivory', aspect: 0.8 },
+    },
+    {
+      id: 'about-hello',
+      title: 'Say hi',
+      section: 'about',
+      href: '/about#hello',
+      media: { alt: 'About: say hi', motif: 'sun', tone: 'emerald', aspect: 0.8 },
     },
     {
       id: 'now-trolley',

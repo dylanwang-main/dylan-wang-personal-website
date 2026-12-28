@@ -4,12 +4,13 @@
  * wraps seamlessly along Z as part of the infinite loop.
  */
 import { ThreeEvent, useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { makeArtCanvas } from '../lib/art';
+import { navigate } from '../router';
 import type { PlacedCard } from './cards';
 import type { DriftConfig } from './config';
 import type { Motion } from './PhotoDriftCanvas';
+import { artTexture, photoTexture } from './textures';
 
 interface Props {
   placed: PlacedCard;
@@ -17,15 +18,13 @@ interface Props {
   loopLen: number;
   /** In the section you're on. Only these react to the pointer. */
   active: boolean;
-  /** Near the current section (wrapping around the loop), so its photo should be loaded */
+  /** Near the current section (wrapping around the loop), so a clip should be playing */
   near: boolean;
   motion: Motion;
   config: DriftConfig;
-  onHover: (on: boolean) => void;
-  onOpen: () => void;
+  onHover: (id: string, on: boolean) => void;
 }
 
-const TEX_WIDTH = 640;
 /** Units behind the camera before a card wraps back to the far horizon (invisible behind lens & inside fog) */
 const BEHIND_CAMERA_MARGIN = 10;
 
@@ -39,51 +38,38 @@ export function wrapCardZ(baseZ: number, cameraZ: number, loopLen: number): numb
 
 function useCardTexture(placed: PlacedCard, near: boolean) {
   const { media } = placed.card;
-  const art = useMemo(() => {
-    const tex = new THREE.CanvasTexture(makeArtCanvas(media, TEX_WIDTH));
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    return tex;
-  }, [media]);
-  useEffect(() => () => art.dispose(), [art]);
-
   const [real, setReal] = useState<THREE.Texture | null>(null);
-  const wanted = useRef(false);
-  if (near) wanted.current = true;
-  const load = wanted.current;
 
   useEffect(() => {
-    if (!media.src || !load) return;
     let cancelled = false;
-    let video: HTMLVideoElement | null = null;
-    let loaded: THREE.Texture | null = null;
-    const use = (t: THREE.Texture) => {
-      loaded = t;
-      if (cancelled) return t.dispose();
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
-      setReal(t);
-    };
-    if (media.kind === 'video') {
-      video = document.createElement('video');
-      video.src = media.src;
-      video.crossOrigin = 'anonymous';
-      video.muted = true;
-      video.loop = true;
-      video.playsInline = true;
-      video.play().catch(() => {});
-      use(new THREE.VideoTexture(video));
-    } else {
-      new THREE.TextureLoader().load(media.src, use);
-    }
+    photoTexture(media).then((t) => !cancelled && t && setReal(t));
     return () => {
       cancelled = true;
-      video?.pause();
-      loaded?.dispose();
     };
-  }, [media.src, media.kind, load]);
+  }, [media]);
 
-  return real ?? art;
+  // Clips are heavy, so they wait until you're close
+  const [close, setClose] = useState(near);
+  if (near && !close) setClose(true);
+  useEffect(() => {
+    if (!media.src || media.kind !== 'video' || !close) return;
+    const video = document.createElement('video');
+    video.src = media.src;
+    video.crossOrigin = 'anonymous';
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.play().catch(() => {});
+    const t = new THREE.VideoTexture(video);
+    t.colorSpace = THREE.SRGBColorSpace;
+    setReal(t);
+    return () => {
+      video.pause();
+      t.dispose();
+    };
+  }, [media, close]);
+
+  return real ?? artTexture(media);
 }
 
 /** The standard flat material, plus a curve along the height and softly rounded corners */
@@ -117,7 +103,11 @@ function usePhotoMaterial(motion: Motion, width: number, height: number, radius:
   return material;
 }
 
-export function PhotoCard3D({ placed, loopLen, active, near, motion, config, onHover, onOpen }: Props) {
+const raycast = THREE.Mesh.prototype.raycast;
+const ignore = () => null;
+
+/** Memoized: moving into another section only touches the cards it affects */
+export const PhotoCard3D = memo(function PhotoCard3D({ placed, loopLen, active, near, motion, config, onHover }: Props) {
   const mesh = useRef<THREE.Mesh>(null);
   const relZRef = useRef(-config.focusDistance);
   const map = useCardTexture(placed, near);
@@ -165,12 +155,12 @@ export function PhotoCard3D({ placed, loopLen, active, near, motion, config, onH
   const over = (e: ThreeEvent<PointerEvent>) => {
     if (!isInteractive()) return;
     e.stopPropagation();
-    onHover(true);
+    onHover(placed.card.id, true);
   };
   const click = (e: ThreeEvent<MouseEvent>) => {
     if (!isInteractive()) return;
     e.stopPropagation();
-    onOpen();
+    navigate(placed.card.href);
   };
 
   return (
@@ -181,11 +171,12 @@ export function PhotoCard3D({ placed, loopLen, active, near, motion, config, onH
       rotation={[0, placed.rotY, placed.rotZ]}
       onPointerOver={over}
       onPointerMove={over}
-      onPointerOut={() => onHover(false)}
+      onPointerOut={() => onHover(placed.card.id, false)}
+      raycast={active ? raycast : ignore}
       onClick={click}
     >
       {/* Rows of vertices along the height give the bend something to curve */}
       <planeGeometry args={[placed.width, placed.height, 4, 32]} />
     </mesh>
   );
-}
+});

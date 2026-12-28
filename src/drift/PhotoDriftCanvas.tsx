@@ -3,19 +3,21 @@
  * - Scroll / swipe moves immediately forward or backward forever with no delay or auto-snap.
  * - Arrow keys step directly to the next or previous section along the shortest loop path.
  * - Photos bend with speed and lie flat when still.
- * Rendering pauses whenever the tab is hidden.
+ * - The scene stays alive behind the other pages, so coming back is instant.
+ * Rendering pauses whenever the tab or the home page is hidden.
  */
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { SECTIONS } from '../content/site';
 import type { SectionId } from '../content/types';
-import { navigate } from '../router';
+import { boot, setBoot } from '../lib/boot';
 import { DriftCard, bandCenter, layoutCards } from './cards';
 import type { DriftConfig } from './config';
 import { CardTitle, CardTitleHandle } from './CardTitle';
 import { PhotoCard3D } from './PhotoCard3D';
 import { Streaks } from './Streaks';
+import { warm } from './textures';
 
 interface Props {
   cards: DriftCard[];
@@ -28,6 +30,8 @@ interface Props {
   glideKey: number;
   config: DriftConfig;
   isTouch: boolean;
+  /** False while another page is open on top */
+  shown: boolean;
   onInteract: () => void;
   /** Entering or leaving the fast lane. Leaving reports the top speed in photos per second. */
   onWarp: (on: boolean, top: number) => void;
@@ -44,7 +48,7 @@ export interface Motion {
   speed: number;
   /** 0 = normal, 1 = fully in the fast lane */
   warp: number;
-  /** Seconds since the intro started */
+  /** Seconds since the photos started fading in */
   intro: number;
   introHold: number;
   introStagger: number;
@@ -56,15 +60,18 @@ const GREEN = new THREE.Color('#1F7A5C');
 const NIGHT = new THREE.Color('#00291C');
 const backdrop = new THREE.Color();
 
-const seenIntro = () => {
-  try {
-    const seen = sessionStorage.getItem('dw-intro') === '1';
-    sessionStorage.setItem('dw-intro', '1');
-    return seen;
-  } catch {
-    return false;
-  }
-};
+/** On a screen or graphics card that can't keep up, draw fewer pixels rather than fewer frames */
+function KeepUp({ onSlow }: { onSlow: () => void }) {
+  const slow = useRef(0);
+  useFrame((_, delta) => {
+    if (boot.phase !== 'done' || delta > 0.25) return;
+    slow.current = delta > 1 / 42 ? slow.current + delta : Math.max(0, slow.current - delta * 2);
+    if (slow.current < 1.2) return;
+    slow.current = 0;
+    onSlow();
+  });
+  return null;
+}
 
 function Scene({
   title,
@@ -75,10 +82,14 @@ function Scene({
   glideKey,
   config,
   isTouch,
+  shown,
   onInteract,
   onWarp,
 }: Props & { title: RefObject<CardTitleHandle | null> }) {
-  const { camera, gl, size } = useThree();
+  const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const size = useThree((s) => s.size);
   const aspectBucket = Math.round((size.width / Math.max(1, size.height)) * 20) / 20;
   const placed = useMemo(() => layoutCards(cards, config, aspectBucket), [cards, config, aspectBucket]);
   const loopLen = N * config.bandSpacing;
@@ -91,16 +102,27 @@ function Scene({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const motion = useRef<Motion | null>(null);
   if (!motion.current) {
-    const quick = seenIntro();
     motion.current = {
       bend: { value: 0 },
       speed: 0,
       warp: 0,
-      intro: 0,
-      introHold: quick ? 0.05 : config.introHoldSec,
-      introStagger: quick ? 0.06 : config.introStaggerSec,
+      intro: boot.phase === 'done' ? 0 : 99,
+      introHold: config.introHoldSec,
+      introStagger: config.introStaggerSec,
     };
   }
+
+  // The way in: seconds into the flight, or null when there isn't one
+  const flight = useRef<number | null>(boot.phase === 'done' ? null : 0);
+
+  // Load everything once, while the intro has the screen
+  useEffect(() => {
+    let stopped = false;
+    warm(placed.map((p) => p.card.media), gl, scene, camera, (progress) => setBoot({ progress }), () => stopped);
+    return () => {
+      stopped = true;
+    };
+  }, [placed, gl, scene, camera]);
 
   const lane = useRef({ on: false, heat: 0, top: 0, shown: 0 });
 
@@ -123,10 +145,12 @@ function Scene({
     targetZ.current = bandCenter(rounded + diff, config) + config.focusDistance;
     lastReported.current = activeSection;
     motion.current!.intro = 99;
+    flight.current = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [glideKey]);
 
   useEffect(() => {
+    if (!shown) return;
     const el = gl.domElement;
     const report = () => {
       const room = roomForZ(targetZ.current);
@@ -137,6 +161,7 @@ function Scene({
     };
 
     const touched = () => {
+      flight.current = null;
       motion.current!.intro = 99; // any scroll skips the intro
       report();
       onInteract();
@@ -151,6 +176,7 @@ function Scene({
     const onWheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement)?.closest?.('[data-no-drift-scroll="true"]')) return;
       e.preventDefault();
+      if (boot.phase !== 'done') return;
       touchVelocity.current = 0;
       const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
       const d = Math.max(-220, Math.min(220, e.deltaY * unit));
@@ -167,7 +193,7 @@ function Scene({
       lastTime = performance.now();
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (lastY === null || !e.touches[0]) return;
+      if (lastY === null || !e.touches[0] || boot.phase !== 'done') return;
       e.preventDefault();
       const now = performance.now();
       const dt = Math.max(1, now - lastTime);
@@ -200,7 +226,7 @@ function Scene({
       el.removeEventListener('touchcancel', onTouchEnd);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gl.domElement, config]);
+  }, [gl.domElement, config, shown]);
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 1 / 20);
@@ -220,7 +246,16 @@ function Scene({
     }
 
     const before = camera.position.z;
-    camera.position.z = THREE.MathUtils.damp(before, targetZ.current, config.scrollDamping, delta);
+    if (flight.current !== null) {
+      // Starts one full lap back and eases into the first section
+      if (boot.skipped) flight.current = Math.max(flight.current, config.flySec * 0.72);
+      if (boot.phase !== 'name') flight.current += delta;
+      const left = Math.max(0, 1 - flight.current / config.flySec);
+      camera.position.z = targetZ.current + loopLen * left ** 3;
+      if (left === 0) flight.current = null;
+    } else {
+      camera.position.z = THREE.MathUtils.damp(before, targetZ.current, config.scrollDamping, delta);
+    }
     camera.position.x = THREE.MathUtils.damp(camera.position.x, parallax.current.x, config.parallaxDamping, delta);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, parallax.current.y, config.parallaxDamping, delta);
 
@@ -231,7 +266,8 @@ function Scene({
     // The fast lane: hold a high speed for a moment and the room goes dark
     const l = lane.current;
     const pace = Math.abs(speed);
-    if (!l.on) {
+    if (flight.current !== null) l.heat = 0;
+    else if (!l.on) {
       const fast = pace > (isTouch ? config.warpSpeedTouch : config.warpSpeed);
       l.heat = Math.max(0, l.heat + (fast ? delta : -delta * 0.6));
       if (l.heat > config.warpHoldSec) {
@@ -275,7 +311,11 @@ function Scene({
   });
 
   // Moving into another section lets go of whatever was hovered in the last one
-  useEffect(() => setHoveredId(null), [activeSection]);
+  useEffect(() => setHoveredId(null), [activeSection, shown]);
+  const onHover = useCallback(
+    (id: string, on: boolean) => setHoveredId((cur) => (on ? id : cur === id ? null : cur)),
+    []
+  );
   useEffect(() => {
     gl.domElement.style.cursor = hoveredId ? 'pointer' : '';
   }, [gl, hoveredId]);
@@ -297,8 +337,7 @@ function Scene({
             near={circDist <= 1}
             motion={motion.current!}
             config={config}
-            onHover={(on) => setHoveredId((cur) => (on ? p.card.id : cur === p.card.id ? null : cur))}
-            onOpen={() => navigate(p.card.href)}
+            onHover={onHover}
           />
         );
       })}
@@ -309,6 +348,8 @@ function Scene({
 export default function PhotoDriftCanvas(props: Props) {
   const [visible, setVisible] = useState(true);
   const title = useRef<CardTitleHandle>(null);
+  const [maxDpr, setMaxDpr] = useState(() => Math.min(window.devicePixelRatio || 1, props.isTouch ? 1.5 : 1.75));
+  const onSlow = useCallback(() => setMaxDpr((d) => Math.max(1, d - 0.25)), []);
   useEffect(() => {
     const onVis = () => setVisible(document.visibilityState === 'visible');
     document.addEventListener('visibilitychange', onVis);
@@ -318,8 +359,8 @@ export default function PhotoDriftCanvas(props: Props) {
   return (
     <div className="absolute inset-0 touch-none" aria-hidden="true">
       <Canvas
-        frameloop={visible ? 'always' : 'never'}
-        dpr={[1, props.isTouch ? 1.5 : 1.75]}
+        frameloop={visible && props.shown ? 'always' : 'never'}
+        dpr={maxDpr}
         camera={{
           position: [0, 0, bandCenter(sectionIndex(props.initialSection), props.config) + props.config.focusDistance],
           rotation: [0, 0, 0],
@@ -334,6 +375,7 @@ export default function PhotoDriftCanvas(props: Props) {
         }}
       >
         <Scene {...props} title={title} />
+        <KeepUp onSlow={onSlow} />
       </Canvas>
       <CardTitle ref={title} />
     </div>

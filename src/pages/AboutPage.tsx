@@ -17,7 +17,7 @@ function Story() {
   const grown = useTransform(scrollYProgress, [0, 1], [0, 1]);
   const drawn = reduced ? 1 : grown;
   return (
-    <section aria-label="The story so far" className="wrap mt-20 md:mt-32">
+    <section id="story" aria-label="The story so far" className="wrap scroll-mt-28 mt-20 md:mt-32">
       <ol ref={ref} className="relative m-0 grid list-none gap-x-6 gap-y-10 p-0 pl-7 lg:grid-cols-3 lg:pl-0">
         <li aria-hidden="true" className="absolute bottom-0 left-[3px] top-2 w-px bg-line lg:hidden">
           <motion.span className="block h-full origin-top bg-emerald" style={{ scaleY: drawn }} />
