@@ -34,6 +34,7 @@ export const LAB: LabItem[] = [
       'v0.3: stripped it back. Cream, green, and pictures first.',
       'v0.4: almost no idle movement. The photos bend when you scroll instead.',
       'v0.5: the wheel is gone. The drift now loops forever and stops wherever you do.',
+      'v0.6: the inner pages got the same life as the home page.',
     ],
     next: 'Swap the placeholder art for real photos and clips.',
     links: [{ label: 'Changelog', href: '/changelog' }, { label: 'How it’s made', href: '/colophon' }],

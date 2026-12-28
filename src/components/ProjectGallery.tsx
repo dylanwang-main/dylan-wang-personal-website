@@ -31,7 +31,10 @@ export function ProjectGallery({ cover, blocks, children, aspect }: { cover: Med
         {children}
         {images.length > 1 && (
           <p className="mb-0 mt-auto hidden text-base tabular-nums text-ink-3 md:block" aria-hidden="true">
-            {pad(at + 1)} / {pad(images.length)}
+            <span key={at} className="wipe inline-block">
+              {pad(at + 1)}
+            </span>{' '}
+            / {pad(images.length)}
           </p>
         )}
       </div>
