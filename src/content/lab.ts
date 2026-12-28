@@ -32,6 +32,7 @@ export const LAB: LabItem[] = [
       'v0.1: every section has a real page.',
       'v0.2: the whole site moved to my brand system. Emerald, ivory, and orange.',
       'v0.3: stripped it back. Cream, green, and pictures first.',
+      'v0.4: almost no idle movement. The photos bend when you scroll instead.',
     ],
     next: 'Swap the placeholder art for real photos and clips.',
     links: [{ label: 'Changelog', href: '/changelog' }, { label: 'How it’s made', href: '/colophon' }],

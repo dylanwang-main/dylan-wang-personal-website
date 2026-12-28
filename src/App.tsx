@@ -2,8 +2,7 @@
  * Routes. The home page (3D drift) is lazy-loaded; everything else is plain pages.
  */
 import { AnimatePresence, motion } from 'motion/react';
-import { Suspense, lazy } from 'react';
-import { Cursor } from './components/Cursor';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { IndexMenu } from './components/IndexMenu';
 import { PageShell } from './components/PageShell';
 import { AboutPage } from './pages/AboutPage';
@@ -14,7 +13,6 @@ import { ChangelogPage, ColophonPage, NotFound } from './pages/MetaPages';
 import { NowPage } from './pages/NowPage';
 import { WorkDetail, WorkPage } from './pages/WorkPages';
 import { matchPath, navigate, usePath } from './router';
-import { useEffect } from 'react';
 
 const DriftHome = lazy(() => import('./drift/DriftHome'));
 
@@ -42,11 +40,12 @@ const REDIRECTS: Record<string, string> = {
 };
 
 function Splash() {
-  return <div className="fixed inset-0 bg-emerald" />;
+  return <div className="fixed inset-0 bg-paper" />;
 }
 
 export default function App() {
   const path = usePath();
+  const lastPath = useRef(path);
 
   useEffect(() => {
     if (REDIRECTS[path]) navigate(REDIRECTS[path], { replace: true });
@@ -62,27 +61,31 @@ export default function App() {
 
   return (
     <>
-      <Cursor />
       <IndexMenu />
-      {path === '/' ? (
-        <Suspense fallback={<Splash />}>
-          <DriftHome />
-        </Suspense>
-      ) : (
-        <PageShell>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={path}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={path === '/' ? 'home' : path}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.35 } }}
+          exit={{ opacity: 0, transition: { duration: 0.15 } }}
+          onAnimationStart={() => {
+            // Move keyboard and screen-reader focus to the new page's title
+            if (lastPath.current === path) return;
+            lastPath.current = path;
+            document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+          }}
+        >
+          {path === '/' ? (
+            <Suspense fallback={<Splash />}>
+              <DriftHome />
+            </Suspense>
+          ) : (
+            <PageShell path={path}>
               <Page path={path} />
-            </motion.div>
-          </AnimatePresence>
-        </PageShell>
-      )}
+            </PageShell>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </>
   );
 }

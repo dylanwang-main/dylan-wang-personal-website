@@ -2,18 +2,19 @@
  * The 3D scene. Cards sit in depth bands ("rooms"), one per section.
  * - Scroll / swipe travels through the rooms, and the wheel follows along.
  * - Turning the wheel flies the camera to that room.
- * - The mouse adds gentle parallax.
+ * - When you stop scrolling it glides to the nearest room, so every stop is composed.
+ * - Photos bend with speed and lie flat at rest.
  * Rendering pauses whenever the tab is hidden.
  */
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { SECTIONS } from '../content/site';
 import type { SectionId } from '../content/types';
-import { setCursorOverride } from '../lib/cursor';
 import { navigate } from '../router';
-import { DriftCard, PlacedCard, bandCenter, layoutCards } from './cards';
+import { DriftCard, bandCenter, layoutCards } from './cards';
 import type { DriftConfig } from './config';
+import { CardTitleHandle, CardTitle } from './CardTitle';
 import { PhotoCard3D } from './PhotoCard3D';
 
 interface Props {
@@ -32,20 +33,50 @@ interface Props {
 
 const sectionIndex = (id: SectionId) => SECTIONS.findIndex((s) => s.id === id);
 
-function Scene({ cards, activeSection, initialSection, onTravelSection, glideKey, config, isTouch, onInteract }: Props) {
+/** Shared every frame by ref, so nothing re-renders while you move */
+export interface Motion {
+  bend: { value: number };
+  /** Seconds since the intro started */
+  intro: number;
+  introHold: number;
+  introStagger: number;
+}
+
+const seenIntro = () => {
+  try {
+    const seen = sessionStorage.getItem('dw-intro') === '1';
+    sessionStorage.setItem('dw-intro', '1');
+    return seen;
+  } catch {
+    return false;
+  }
+};
+
+function Scene({ title, cards, activeSection, initialSection, onTravelSection, glideKey, config, isTouch, onInteract }: Props & { title: RefObject<CardTitleHandle | null> }) {
   const { camera, gl, size } = useThree();
-  const aspectBucket = Math.round((size.width / Math.max(1, size.height)) * 4) / 4;
+  const aspectBucket = Math.round((size.width / Math.max(1, size.height)) * 20) / 20;
   const placed = useMemo(() => layoutCards(cards, config, aspectBucket), [cards, config, aspectBucket]);
 
-  const camMax = bandCenter(0, config) + config.focusDistance + 4;
-  const camMin = bandCenter(SECTIONS.length - 1, config) + config.focusDistance - 4;
+  const camMax = bandCenter(0, config) + config.focusDistance + 2;
+  const camMin = bandCenter(SECTIONS.length - 1, config) + config.focusDistance - 2;
 
   const targetZ = useRef(bandCenter(sectionIndex(initialSection), config) + config.focusDistance);
   const parallax = useRef({ x: 0, y: 0 });
   const lastReported = useRef<SectionId>(activeSection);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const introStart = useRef<number | null>(null);
-  const [introT, setIntroT] = useState(0);
+  const motion = useRef<Motion | null>(null);
+  if (!motion.current) {
+    const quick = seenIntro();
+    motion.current = {
+      bend: { value: 0 },
+      intro: 0,
+      introHold: quick ? 0.05 : config.introHoldSec,
+      introStagger: quick ? 0.06 : config.introStaggerSec,
+    };
+  }
+  const lastInput = useRef(0);
+  /** Room the camera last rested in, to tell which way you're heading */
+  const restRoom = useRef(sectionIndex(initialSection));
 
   // Which room is the camera parked in?
   const roomForZ = (z: number): SectionId => {
@@ -60,6 +91,8 @@ function Scene({ cards, activeSection, initialSection, onTravelSection, glideKey
     const i = sectionIndex(activeSection);
     targetZ.current = bandCenter(i, config) + config.focusDistance;
     lastReported.current = activeSection;
+    restRoom.current = i;
+    lastInput.current = 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [glideKey]);
 
@@ -71,6 +104,13 @@ function Scene({ cards, activeSection, initialSection, onTravelSection, glideKey
         lastReported.current = room;
         onTravelSection(room);
       }
+    };
+
+    const touched = () => {
+      lastInput.current = performance.now();
+      motion.current!.intro = 99; // any scroll skips the intro
+      report();
+      onInteract();
     };
 
     const onMove = (e: PointerEvent) => {
@@ -85,30 +125,23 @@ function Scene({ cards, activeSection, initialSection, onTravelSection, glideKey
       const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
       const d = Math.max(-120, Math.min(120, e.deltaY * unit));
       targetZ.current = THREE.MathUtils.clamp(targetZ.current - d * config.scrollSensitivity, camMin, camMax);
-      report();
-      onInteract();
+      touched();
     };
 
     let lastY: number | null = null;
-    let lastX: number | null = null;
     const onTouchStart = (e: TouchEvent) => {
       lastY = e.touches[0]?.clientY ?? null;
-      lastX = e.touches[0]?.clientX ?? null;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (lastY === null || lastX === null || !e.touches[0]) return;
+      if (lastY === null || !e.touches[0]) return;
       e.preventDefault();
       const dy = e.touches[0].clientY - lastY;
-      const dx = e.touches[0].clientX - lastX;
       lastY = e.touches[0].clientY;
-      lastX = e.touches[0].clientX;
-      targetZ.current = THREE.MathUtils.clamp(targetZ.current + dy * config.scrollSensitivity * 2.2, camMin, camMax);
-      parallax.current.x = THREE.MathUtils.clamp(parallax.current.x - dx * 0.01, -config.parallaxX * 1.4, config.parallaxX * 1.4);
-      report();
-      onInteract();
+      targetZ.current = THREE.MathUtils.clamp(targetZ.current + dy * config.scrollSensitivity * 1.1, camMin, camMax);
+      touched();
     };
     const onTouchEnd = () => {
-      lastY = lastX = null;
+      lastY = null;
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -126,59 +159,72 @@ function Scene({ cards, activeSection, initialSection, onTravelSection, glideKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl.domElement, config, camMin, camMax]);
 
-  useFrame((state, delta) => {
-    if (introStart.current === null) introStart.current = state.clock.getElapsedTime();
-    const it = state.clock.getElapsedTime() - introStart.current;
-    if (it < config.introHoldSec + config.introFadeSec + config.introStaggerSec + 0.5) setIntroT(it);
-    else if (introT < 99) setIntroT(99);
+  useFrame((_, rawDelta) => {
+    const delta = Math.min(rawDelta, 1 / 20);
+    const m = motion.current!;
+    m.intro += delta;
 
-    // Slow automatic drift on touch screens, where there's no mouse parallax
-    if (isTouch) parallax.current.y = Math.sin(state.clock.getElapsedTime() * 0.25) * config.parallaxY * 0.4;
+    // Scrolling stopped: glide on to the room you were heading for
+    if (lastInput.current && performance.now() - lastInput.current > config.settleDelayMs) {
+      lastInput.current = 0;
+      const raw = -(targetZ.current - config.focusDistance) / config.bandSpacing;
+      const moved = raw - restRoom.current;
+      const step = Math.abs(moved) < config.settleBias ? 0 : Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved)));
+      const i = Math.max(0, Math.min(SECTIONS.length - 1, restRoom.current + step));
+      restRoom.current = i;
+      targetZ.current = bandCenter(i, config) + config.focusDistance;
+      if (SECTIONS[i].id !== lastReported.current) {
+        lastReported.current = SECTIONS[i].id;
+        onTravelSection(SECTIONS[i].id);
+      }
+    }
 
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ.current, config.scrollDamping, delta);
+    const before = camera.position.z;
+    camera.position.z = THREE.MathUtils.damp(before, targetZ.current, config.scrollDamping, delta);
     camera.position.x = THREE.MathUtils.damp(camera.position.x, parallax.current.x, config.parallaxDamping, delta);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, parallax.current.y, config.parallaxDamping, delta);
-    camera.lookAt(parallax.current.x * 0.2, parallax.current.y * 0.2, camera.position.z - 10);
+
+    const speed = (camera.position.z - before) / delta;
+    const wanted = THREE.MathUtils.clamp(speed * config.bendAmount * (isTouch ? 0.5 : 1), -config.bendMax, config.bendMax);
+    m.bend.value = THREE.MathUtils.damp(m.bend.value, wanted, config.bendDamping, delta);
+
+    // The title belongs to the hovered card. On touch screens, to the room's main one.
+    const room = placed.filter((p) => p.card.section === activeSection);
+    const named = hoveredId ? room.find((p) => p.card.id === hoveredId) : isTouch ? room[0] : undefined;
+    title.current?.update(named, camera, size, Math.abs(speed) > 1.5 || m.intro < m.introHold + 0.8);
   });
 
-  const onHover = (p: PlacedCard | null) => {
-    setHoveredId(p?.card.id ?? null);
-    if (!p) return setCursorOverride(null);
-    setCursorOverride({ mode: 'link', caption: p.card.title });
-  };
-
-  useEffect(() => () => setCursorOverride(null), []);
-
   // Leaving a room drops whatever card was hovered in it
+  useEffect(() => setHoveredId(null), [activeSection]);
   useEffect(() => {
-    setHoveredId(null);
-    setCursorOverride(null);
-  }, [activeSection]);
+    gl.domElement.style.cursor = hoveredId ? 'pointer' : '';
+  }, [gl, hoveredId]);
 
   return (
     <group>
-      {placed.map((p) => (
-        <PhotoCard3D
-          key={p.card.id}
-          placed={p}
-          active={p.card.section === activeSection}
-          passed={sectionIndex(p.card.section) < sectionIndex(activeSection)}
-          hoveredId={hoveredId}
-          introT={introT}
-          config={config}
-          onHover={onHover}
-          onOpen={(pc) => {
-            setCursorOverride(null);
-            navigate(pc.card.href);
-          }}
-        />
-      ))}
+      {placed.map((p) => {
+        const away = sectionIndex(p.card.section) - sectionIndex(activeSection);
+        return (
+          <PhotoCard3D
+            key={p.card.id}
+            placed={p}
+            active={away === 0}
+            passed={away < 0}
+            near={Math.abs(away) <= 1}
+            motion={motion.current!}
+            config={config}
+            onHover={(on) => setHoveredId((cur) => (on ? p.card.id : cur === p.card.id ? null : cur))}
+            onOpen={() => navigate(p.card.href)}
+          />
+        );
+      })}
     </group>
   );
 }
 
 export default function PhotoDriftCanvas(props: Props) {
   const [visible, setVisible] = useState(true);
+  const title = useRef<CardTitleHandle>(null);
   useEffect(() => {
     const onVis = () => setVisible(document.visibilityState === 'visible');
     document.addEventListener('visibilitychange', onVis);
@@ -189,18 +235,21 @@ export default function PhotoDriftCanvas(props: Props) {
     <div className="absolute inset-0 touch-none" aria-hidden="true">
       <Canvas
         frameloop={visible ? 'always' : 'never'}
-        dpr={[1, 1.75]}
+        dpr={[1, props.isTouch ? 1.5 : 1.75]}
         camera={{
           position: [0, 0, bandCenter(sectionIndex(props.initialSection), props.config) + props.config.focusDistance],
+          // Always face down the line of rooms. Without this the camera turns to look at Work.
+          rotation: [0, 0, 0],
           fov: props.config.cameraFov, near: 0.1, far: 120 }}
         gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl, scene }) => {
           gl.setClearColor(0xf5f2e9, 1);
-          scene.fog = new THREE.Fog(0xf5f2e9, 20, 52);
+          scene.fog = new THREE.Fog(0xf5f2e9, 18, 34);
         }}
       >
-        <Scene {...props} />
+        <Scene {...props} title={title} />
       </Canvas>
+      <CardTitle ref={title} />
     </div>
   );
 }

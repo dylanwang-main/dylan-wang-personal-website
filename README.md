@@ -42,6 +42,8 @@ Set `inDrift: true` on a Work, Content, or Lab entry. It shows up in that sectio
 
 - Each wheel section is a **room**, a depth band in 3D space. Work is closest, Now is deepest.
 - Turning the wheel flies the camera to that room. Scrolling through the space turns the wheel to match.
+- Scrolling stops at the nearest room. Photos bend with speed and lie flat at rest (`bendAmount` in `src/drift/config.ts`).
+- Each room shows up to 5 cards on desktop and 3 on phones, in hand-set spots (`src/drift/cards.ts`). The rest live on the section page.
 - One scroll gesture over the wheel = one section (trackpad momentum is swallowed).
 - Click or press Enter on the active section to open its page. Click any card to open its page.
 - `/` or `⌘K` opens the full menu (also the main nav on phones).

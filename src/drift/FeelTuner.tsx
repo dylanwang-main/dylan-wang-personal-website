@@ -7,17 +7,16 @@ import { DRIFT_CONFIG, DriftConfig } from './config';
 
 type Key = keyof DriftConfig;
 const SLIDERS: { key: Key; label: string; min: number; max: number; step: number }[] = [
-  { key: 'scrollSensitivity', label: 'Scroll speed', min: 0.004, max: 0.04, step: 0.001 },
+  { key: 'scrollSensitivity', label: 'Scroll speed', min: 0.01, max: 0.06, step: 0.001 },
   { key: 'scrollDamping', label: 'Scroll catch-up', min: 1, max: 8, step: 0.1 },
-  { key: 'bandSpacing', label: 'Room spacing', min: 10, max: 28, step: 0.5 },
-  { key: 'spreadX', label: 'Spread X', min: 4, max: 12, step: 0.1 },
-  { key: 'spreadY', label: 'Spread Y', min: 2, max: 6, step: 0.1 },
-  { key: 'parallaxX', label: 'Parallax', min: 0, max: 4, step: 0.1 },
-  { key: 'idleSpeed', label: 'Idle drift', min: 0, max: 2.5, step: 0.05 },
+  { key: 'bendAmount', label: 'Bend', min: 0, max: 0.15, step: 0.005 },
+  { key: 'bendMax', label: 'Deepest bend', min: 0, max: 3, step: 0.1 },
+  { key: 'bendDamping', label: 'Bend recovery', min: 2, max: 16, step: 0.5 },
+  { key: 'idleAmpY', label: 'Idle breath', min: 0, max: 0.2, step: 0.005 },
+  { key: 'parallaxX', label: 'Mouse shift', min: 0, max: 2, step: 0.05 },
   { key: 'tiltVariance', label: 'Tilt', min: 0, max: 2, step: 0.05 },
-  { key: 'cardBaseWidth', label: 'Card size', min: 2, max: 4.5, step: 0.05 },
-  { key: 'inactiveOpacity', label: 'Other rooms', min: 0.1, max: 1, step: 0.05 },
-  { key: 'hoverScale', label: 'Hover scale', min: 1, max: 1.25, step: 0.01 },
+  { key: 'cardScale', label: 'Card size', min: 0.7, max: 1.3, step: 0.01 },
+  { key: 'cornerRadius', label: 'Corners', min: 0, max: 0.4, step: 0.01 },
   { key: 'wheelStepCooldownMs', label: 'Wheel cooldown', min: 150, max: 800, step: 10 },
 ];
 

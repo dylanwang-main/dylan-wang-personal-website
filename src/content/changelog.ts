@@ -7,6 +7,17 @@ import { ChangelogEntry } from './types';
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-27',
+    version: '0.4',
+    title: 'Still at rest, alive on scroll',
+    notes: [
+      'Photos hold almost perfectly still, then curve gently as you scroll and settle flat.',
+      'Every section on the home page is now a composed arrangement instead of a scatter.',
+      'Titles wait until a photo has settled before they appear.',
+      'Project pages lead with a column of large images.',
+    ],
+  },
+  {
+    date: '2026-12-27',
     version: '0.3',
     title: 'Quieter',
     notes: [
