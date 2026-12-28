@@ -15,6 +15,7 @@ import { DriftCard, bandCenter, layoutCards } from './cards';
 import type { DriftConfig } from './config';
 import { CardTitle, CardTitleHandle } from './CardTitle';
 import { PhotoCard3D } from './PhotoCard3D';
+import { Streaks } from './Streaks';
 
 interface Props {
   cards: DriftCard[];
@@ -28,6 +29,8 @@ interface Props {
   config: DriftConfig;
   isTouch: boolean;
   onInteract: () => void;
+  /** Entering or leaving the fast lane. Leaving reports the top speed in photos per second. */
+  onWarp: (on: boolean, top: number) => void;
 }
 
 const N = SECTIONS.length;
@@ -37,11 +40,21 @@ const sectionIndex = (id: SectionId) => SECTIONS.findIndex((s) => s.id === id);
 /** Shared every frame by ref, so nothing re-renders while you move */
 export interface Motion {
   bend: { value: number };
+  /** Camera speed, in units per second */
+  speed: number;
+  /** 0 = normal, 1 = fully in the fast lane */
+  warp: number;
   /** Seconds since the intro started */
   intro: number;
   introHold: number;
   introStagger: number;
 }
+
+const CREAM = new THREE.Color('#F5F2E9');
+/** On the way to dark it passes through green, since cream straight to dark goes gray in the middle */
+const GREEN = new THREE.Color('#1F7A5C');
+const NIGHT = new THREE.Color('#00291C');
+const backdrop = new THREE.Color();
 
 const seenIntro = () => {
   try {
@@ -63,6 +76,7 @@ function Scene({
   config,
   isTouch,
   onInteract,
+  onWarp,
 }: Props & { title: RefObject<CardTitleHandle | null> }) {
   const { camera, gl, size } = useThree();
   const aspectBucket = Math.round((size.width / Math.max(1, size.height)) * 20) / 20;
@@ -80,11 +94,15 @@ function Scene({
     const quick = seenIntro();
     motion.current = {
       bend: { value: 0 },
+      speed: 0,
+      warp: 0,
       intro: 0,
       introHold: quick ? 0.05 : config.introHoldSec,
       introStagger: quick ? 0.06 : config.introStaggerSec,
     };
   }
+
+  const lane = useRef({ on: false, heat: 0, top: 0, shown: 0 });
 
   // Which section is closest to the camera along the infinite loop?
   const roomForZ = (z: number): SectionId => {
@@ -208,6 +226,40 @@ function Scene({
 
     const speed = (camera.position.z - before) / delta;
     const wanted = THREE.MathUtils.clamp(speed * config.bendAmount * (isTouch ? 0.5 : 1), -config.bendMax, config.bendMax);
+    m.speed = speed;
+
+    // The fast lane: hold a high speed for a moment and the room goes dark
+    const l = lane.current;
+    const pace = Math.abs(speed);
+    if (!l.on) {
+      const fast = pace > (isTouch ? config.warpSpeedTouch : config.warpSpeed);
+      l.heat = Math.max(0, l.heat + (fast ? delta : -delta * 0.6));
+      if (l.heat > config.warpHoldSec) {
+        l.on = true;
+        l.top = pace;
+        onWarp(true, 0);
+      }
+    } else {
+      l.top = Math.max(l.top, pace);
+      if (pace < config.warpExitSpeed) {
+        l.on = false;
+        l.heat = 0;
+        onWarp(false, Math.round((l.top / loopLen) * placed.length));
+      }
+    }
+    m.warp = THREE.MathUtils.damp(m.warp, l.on ? 1 : 0, l.on ? 6 : 3.5, delta);
+    if (m.warp < 0.001) m.warp = 0;
+    if (m.warp !== l.shown) {
+      l.shown = m.warp;
+      if (m.warp < 0.45) backdrop.lerpColors(CREAM, GREEN, m.warp / 0.45);
+      else backdrop.lerpColors(GREEN, NIGHT, (m.warp - 0.45) / 0.55);
+      gl.setClearColor(backdrop, 1);
+      (state.scene.fog as THREE.Fog | null)?.color.copy(backdrop);
+      const cam = camera as THREE.PerspectiveCamera;
+      cam.fov = config.cameraFov + config.warpFov * m.warp;
+      cam.updateProjectionMatrix();
+    }
+
     // Photos slide under a still cursor while you scroll, so check again what it's over
     if (!isTouch && Math.abs(speed) > 0.02) state.events.update?.();
 
@@ -232,6 +284,7 @@ function Scene({
 
   return (
     <group>
+      <Streaks motion={motion.current!} />
       {placed.map((p) => {
         const rawDist = Math.abs(sectionIndex(p.card.section) - activeIdx);
         const circDist = Math.min(rawDist, N - rawDist);

@@ -184,6 +184,15 @@ a.link-dw:hover {
   }
 }
 
+/* Fast lane: the room is dark, so the name and menu turn ivory */
+.drift-ui :is(a, button) {
+  transition: color 0.5s;
+}
+.drift-ui.is-warp {
+  --color-ink: var(--color-ivory);
+  --color-emerald: var(--color-ivory);
+}
+
 /* Titles: letters rise out of the line they sit on */
 .rise-word {
   display: inline-block;
