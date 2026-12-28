@@ -1,18 +1,19 @@
 /**
  * One floating card. Uses the real image or video when the media has a src,
- * otherwise the generated print (animated prints redraw ~20 times a second,
- * and only while the card is near the camera).
+ * otherwise the generated placeholder.
  */
 import { ThreeEvent, useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { drawArt, makeArtCanvas } from '../lib/art';
+import { makeArtCanvas } from '../lib/art';
 import type { PlacedCard } from './cards';
 import type { DriftConfig } from './config';
 
 interface Props {
   placed: PlacedCard;
   active: boolean;
+  /** The camera has already flown past this card's room */
+  passed: boolean;
   hoveredId: string | null;
   introT: number;
   config: DriftConfig;
@@ -45,14 +46,14 @@ function roundedPlane(w: number, h: number, r = w * 0.045) {
 }
 
 function useCardTexture(placed: PlacedCard) {
-  const { media, title } = placed.card;
+  const { media } = placed.card;
   const art = useMemo(() => {
-    const canvas = makeArtCanvas(media, TEX_WIDTH, { title, t: 1.2 });
+    const canvas = makeArtCanvas(media, TEX_WIDTH);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     return { canvas, tex };
-  }, [media, title]);
+  }, [media]);
 
   const [real, setReal] = useState<THREE.Texture | null>(null);
 
@@ -92,13 +93,13 @@ function useCardTexture(placed: PlacedCard) {
 
 const _pos = new THREE.Vector3();
 
-export function PhotoCard3D({ placed, active, hoveredId, introT, config, onHover, onOpen }: Props) {
+export function PhotoCard3D({ placed, active, passed, hoveredId, introT, config, onHover, onOpen }: Props) {
   const mesh = useRef<THREE.Mesh>(null);
   const mat = useRef<THREE.MeshBasicMaterial>(null);
   const edgeMat = useRef<THREE.MeshBasicMaterial>(null);
   const { art, real } = useCardTexture(placed);
   const geometry = useMemo(() => roundedPlane(placed.width, placed.height), [placed.width, placed.height]);
-  // A thin emerald edge, the same color as the background, so cards read as cut out of whatever is behind them
+  // A thin cream edge, the same color as the background, so cards read as cut out of whatever is behind them
   const edge = useMemo(
     () => roundedPlane(placed.width + EDGE * 2, placed.height + EDGE * 2, placed.width * 0.045 + EDGE),
     [placed.width, placed.height]
@@ -110,23 +111,13 @@ export function PhotoCard3D({ placed, active, hoveredId, introT, config, onHover
     },
     [geometry, edge]
   );
-  const lastDraw = useRef(0);
   const isHovered = hoveredId === placed.card.id;
-  const animated = !!placed.card.media.animated && !placed.card.media.src;
 
   useFrame((state, delta) => {
     const m = mesh.current;
     const material = mat.current;
     if (!m || !material) return;
     const t = state.clock.getElapsedTime();
-    const camZ = state.camera.position.z;
-    const near = Math.abs(camZ - placed.z) < 34;
-
-    if (animated && near && t - lastDraw.current > 0.05) {
-      lastDraw.current = t;
-      drawArt(art.canvas, placed.card.media, { title: placed.card.title, t });
-      art.tex.needsUpdate = true;
-    }
 
     // Intro: hold, then ease in from behind
     const k = Math.min(1, Math.max(0, introT - config.introHoldSec - placed.stagger) / config.introFadeSec);
@@ -148,17 +139,16 @@ export function PhotoCard3D({ placed, active, hoveredId, introT, config, onHover
     m.rotation.y = THREE.MathUtils.damp(m.rotation.y, ry, 8, delta);
     m.rotation.z = THREE.MathUtils.damp(m.rotation.z, rz, 8, delta);
 
-    const s = isHovered ? config.hoverScale : active ? 1.03 : 1;
+    const s = isHovered ? config.hoverScale : 1;
     m.scale.x = THREE.MathUtils.damp(m.scale.x, s, 10, delta);
     m.scale.y = THREE.MathUtils.damp(m.scale.y, s, 10, delta);
 
-    const o = active ? 1 : config.inactiveOpacity;
+    const o = active ? 1 : passed ? 0 : config.inactiveOpacity;
     material.opacity = THREE.MathUtils.damp(material.opacity, o * eased, 6, delta);
     if (edgeMat.current) edgeMat.current.opacity = material.opacity;
-    m.visible = material.opacity > 0.01 || active;
   });
 
-  // Cards in other rooms are invisible, so they shouldn't catch the pointer either
+  // Only the room you're in should catch the pointer either
   const over = (e: ThreeEvent<PointerEvent>) => {
     if (!active) return;
     e.stopPropagation();
@@ -188,7 +178,7 @@ export function PhotoCard3D({ placed, active, hoveredId, introT, config, onHover
     >
       <meshBasicMaterial ref={mat} map={real ?? art.tex} transparent opacity={0} toneMapped={false} side={THREE.DoubleSide} />
       <mesh geometry={edge} position={[0, 0, -0.015]} raycast={() => null}>
-        <meshBasicMaterial ref={edgeMat} color="#004D35" transparent opacity={0} toneMapped={false} fog={false} />
+        <meshBasicMaterial ref={edgeMat} color="#F5F2E9" transparent opacity={0} toneMapped={false} fog={false} />
       </mesh>
     </mesh>
   );

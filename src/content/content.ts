@@ -20,9 +20,8 @@ export const CONTENT: ContentItem[] = [
     cover: {
       alt: 'Placeholder art: a torii gate at dusk',
       motif: 'torii',
-      tone: 'orange',
+      tone: 'ivory',
       aspect: 0.8,
-      animated: true,
       caption: 'Japan, summer 2026, group trip, shot by me',
     },
     links: [{ label: 'Watch on Instagram', href: 'https://instagram.com/dylanwang.main' }],
@@ -40,7 +39,7 @@ export const CONTENT: ContentItem[] = [
         type: 'media',
         media: [
           { alt: 'Placeholder: street at night', motif: 'arch', tone: 'emerald', aspect: 0.8, caption: 'Fill in: place, date' },
-          { alt: 'Placeholder: train window', motif: 'waves', tone: 'ivory', aspect: 0.8, animated: true, caption: 'Fill in: place, date' },
+          { alt: 'Placeholder: train window', motif: 'waves', tone: 'ivory', aspect: 0.8, caption: 'Fill in: place, date' },
           { alt: 'Placeholder: shrine', motif: 'torii', tone: 'ivory', aspect: 0.8, caption: 'Fill in: place, date' },
         ],
       },
@@ -58,7 +57,7 @@ export const CONTENT: ContentItem[] = [
     cover: {
       alt: 'Placeholder art: layered granite ridges',
       motif: 'mountains',
-      tone: 'ivory',
+      tone: 'emerald',
       aspect: 0.75,
       caption: 'Yosemite, summer 2026, hiking trip, shot by me',
     },
@@ -83,9 +82,8 @@ export const CONTENT: ContentItem[] = [
     cover: {
       alt: 'Placeholder art: a bar chart of retention',
       motif: 'bars',
-      tone: 'orange',
+      tone: 'ivory',
       aspect: 0.8,
-      animated: true,
       caption: 'Instagram, 2026, hook test log',
     },
     links: [{ label: 'See the reels', href: 'https://instagram.com/dylanwang.main' }],
@@ -113,7 +111,7 @@ export const CONTENT: ContentItem[] = [
     cover: {
       alt: 'Placeholder art: a plate from above',
       motif: 'plate',
-      tone: 'ivory',
+      tone: 'emerald',
       aspect: 0.8,
       caption: 'San Diego, Nov 2026, first TryNearby visit',
     },
@@ -180,7 +178,6 @@ export const CONTENT: ContentItem[] = [
       motif: 'viewfinder',
       tone: 'emerald',
       aspect: 0.8,
-      animated: true,
       caption: 'Behind the scenes, my setup',
     },
     body: [

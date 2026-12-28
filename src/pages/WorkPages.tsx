@@ -1,53 +1,37 @@
 import { ArrowRight } from 'lucide-react';
 import { Blocks } from '../components/Blocks';
-import { ButtonLink, DraftTag, Fact, Tag } from '../components/bits';
+import { ButtonLink, DraftTag, Fact } from '../components/bits';
 import { MediaView } from '../components/MediaView';
 import { PageHeading } from '../components/PageShell';
+import { Tile } from '../components/Tile';
 import { sectionById } from '../content/site';
 import { WORK, workBySlug } from '../content/work';
 import { usePageMeta } from '../lib/hooks';
 import { Link } from '../router';
 import { NotFound } from './NotFound';
 
-const STATUS: Record<string, string> = { ongoing: 'Ongoing', shipped: 'Done', paused: 'Paused' };
-
 export function WorkPage() {
-  const s = sectionById('work');
-  usePageMeta('Work', s.blurb);
+  usePageMeta('Work', sectionById('work').blurb);
   return (
     <>
-      <PageHeading title="Work" intro={<p className="m-0">{s.blurb} Each one starts with the question it was trying to answer.</p>} />
-      <ul className="wrap my-0 list-none pt-4 md:pt-12">
+      <PageHeading title="Work" />
+      <ul className="wrap my-0 grid list-none gap-x-6 gap-y-12 md:grid-cols-2 md:gap-y-16">
         {WORK.map((w) => (
-          <li key={w.slug} className="border-t border-line first:border-t-0">
-            <Link
+          <li key={w.slug}>
+            <Tile
               to={`/work/${w.slug}`}
-              data-cursor="view"
-              data-cursor-label="Read"
-              className="group grid items-center gap-6 py-8 md:grid-cols-2 md:gap-12 md:py-12"
-            >
-              <MediaView media={w.cover} res={720} aspect={1.4} />
-              <div>
-                <h2 className="t-section m-0">
+              media={w.cover}
+              aspect={1.25}
+              title={
+                <>
                   {w.title}
                   <DraftTag on={w.draft} />
-                </h2>
-                <p className="mb-0 mt-4 max-w-lg text-lg leading-relaxed text-ink-2">{w.hook}</p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {w.tags.map((t) => (
-                    <Tag key={t}>{t}</Tag>
-                  ))}
-                </div>
-                <p className="mb-0 mt-8 inline-flex items-center gap-2 text-base font-semibold underline decoration-orange decoration-2 underline-offset-8">
-                  Read the story
-                  <ArrowRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
-                </p>
-              </div>
-            </Link>
+                </>
+              }
+            />
           </li>
         ))}
       </ul>
-      <p className="wrap my-0 text-base text-ink-3">Looking for a résumé? That lives on my other site. This one is the long version.</p>
     </>
   );
 }
@@ -61,36 +45,35 @@ export function WorkDetail({ slug }: { slug: string }) {
   return (
     <article>
       <PageHeading
-        back={{ to: '/work', label: 'All work' }}
+        back={{ to: '/work', label: 'Work' }}
         title={
           <>
             {w.title}
             <DraftTag on={w.draft} />
           </>
         }
-        intro={<p className="m-0">{w.hook}</p>}
-        aside={<MediaView media={w.cover} res={900} aspect={1.1} />}
       />
-      <div className="wrap mt-12 grid gap-12 md:mt-24 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-        <aside className="md:sticky md:top-28 md:self-start">
-          <dl className="m-0 grid grid-cols-2 gap-6 md:max-w-[280px] md:grid-cols-1">
-            <Fact label="Role">{w.role}</Fact>
-            <Fact label="When">{w.when}</Fact>
-            {w.status && <Fact label="Status">{STATUS[w.status]}</Fact>}
-          </dl>
-          {w.links?.length ? (
-            <div className="mt-8 flex flex-wrap gap-3">
-              {w.links.map((l) => (
-                <ButtonLink key={l.href} to={l.href} variant="outline">
-                  {l.label}
-                </ButtonLink>
-              ))}
-            </div>
-          ) : null}
-        </aside>
+      <div className="wrap">
+        <MediaView media={w.cover} res={1600} aspect={1.9} />
+      </div>
+      <div className="wrap mt-12 grid gap-12 md:mt-16 md:grid-cols-[minmax(0,8fr)_minmax(0,3fr)] md:gap-24">
         <div className="max-w-2xl">
+          <p className="t-sub mb-8 mt-0">{w.hook}</p>
           <Blocks blocks={w.body} />
         </div>
+        <aside>
+          <dl className="m-0 grid grid-cols-2 gap-6 md:grid-cols-1">
+            <Fact label="Role">{w.role}</Fact>
+            <Fact label="When">{w.when}</Fact>
+          </dl>
+          {w.links?.map((l) => (
+            <div key={l.href} className="mt-6">
+              <ButtonLink to={l.href} variant="outline">
+                {l.label}
+              </ButtonLink>
+            </div>
+          ))}
+        </aside>
       </div>
       <NextUp to={`/work/${next.slug}`} title={next.title} />
     </article>
@@ -99,16 +82,10 @@ export function WorkDetail({ slug }: { slug: string }) {
 
 export function NextUp({ to, title }: { to: string; title: string }) {
   return (
-    <div className="wrap mt-12 md:mt-24">
-      <Link
-        to={to}
-        className="group flex items-center justify-between gap-6 rounded-card border border-line p-6 transition-colors hover:border-emerald hover:bg-emerald hover:text-ivory md:p-12"
-      >
-        <span>
-          <span className="block text-base font-medium">Up next</span>
-          <span className="t-section mt-2 block">{title}</span>
-        </span>
-        <ArrowRight size={32} aria-hidden="true" className="shrink-0" />
+    <div className="wrap mt-16 md:mt-24">
+      <Link to={to} aria-label={`Next: ${title}`} className="group flex items-center justify-between gap-6 border-t border-line pt-8">
+        <span className="t-section">{title}</span>
+        <ArrowRight size={32} aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-1" />
       </Link>
     </div>
   );

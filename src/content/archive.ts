@@ -44,7 +44,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Places',
     blurb: 'Where I have been lately, and how I got there.',
     motif: 'trolley',
-    tone: 'orange',
+    tone: 'ivory',
     items: [
       { name: 'Japan', oneLiner: 'Group trip, summer 2026. Still editing the footage.', status: 'retired', since: '2026' },
       { name: 'Yosemite', oneLiner: 'Hiking with two friends, summer 2026.', status: 'retired', since: '2026' },
@@ -58,7 +58,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Coffee',
     blurb: 'Write recipes, not adjectives. Grams, water, roaster.',
     motif: 'cup',
-    tone: 'ivory',
+    tone: 'emerald',
     items: [
       { name: 'Fill in: your daily order', oneLiner: 'Exactly what you get, down to the milk.', status: 'using', draft: true },
       { name: 'Fill in: a cafe near campus', oneLiner: 'Where you go to edit.', status: 'using', draft: true },
@@ -106,7 +106,7 @@ export const ARCHIVE: ArchiveCategory[] = [
     title: 'Listening',
     blurb: 'Albums, artists, and what I edit to.',
     motif: 'record',
-    tone: 'orange',
+    tone: 'ivory',
     items: [
       { name: 'Fill in: editing album', oneLiner: 'What plays while you cut.', status: 'using', draft: true },
       { name: 'Fill in: an artist you found this year', oneLiner: 'Where you heard them first.', status: 'using', draft: true },

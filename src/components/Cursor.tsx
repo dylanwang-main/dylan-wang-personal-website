@@ -1,7 +1,6 @@
 /**
  * The custom cursor. A small orange dot that:
  *  - grows into a ring over links and buttons
- *  - becomes a filled "View" disc over cards (data-cursor="view")
  *  - shows a caption next to it when the 3D scene passes one in
  * The system cursor is hidden only while this is active (never on touch screens).
  */
@@ -15,7 +14,7 @@ export function Cursor() {
   const isTouch = useIsTouch();
   const dotRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const [domMode, setDomMode] = useState<{ mode: CursorMode; label?: string }>({ mode: 'default' });
+  const [domMode, setDomMode] = useState<{ mode: CursorMode }>({ mode: 'default' });
   const override = useSyncExternalStore(subscribeCursor, getCursorOverride, () => null);
 
   useEffect(() => {
@@ -43,8 +42,6 @@ export function Cursor() {
     };
     const onOver = (e: PointerEvent) => {
       const el = e.target as Element | null;
-      const view = el?.closest?.('[data-cursor="view"]') as HTMLElement | null;
-      if (view) return setDomMode({ mode: 'view', label: view.dataset.cursorLabel });
       if (el?.closest?.(INTERACTIVE)) return setDomMode({ mode: 'link' });
       setDomMode({ mode: 'default' });
     };
@@ -63,8 +60,7 @@ export function Cursor() {
   if (isTouch) return null;
 
   const mode = override?.mode ?? domMode.mode;
-  const label = override?.label ?? domMode.label ?? 'View';
-  const size = mode === 'view' ? 64 : mode === 'link' ? 36 : 12;
+  const size = mode === 'link' ? 32 : 9;
 
   return (
     <div
@@ -85,12 +81,9 @@ export function Cursor() {
           transition: 'width .22s cubic-bezier(.2,.8,.2,1), height .22s cubic-bezier(.2,.8,.2,1), left .22s cubic-bezier(.2,.8,.2,1), top .22s cubic-bezier(.2,.8,.2,1), background .2s',
         }}
       >
-        {mode === 'view' && (
-          <span className="text-sm font-medium text-orange-ink">{label}</span>
-        )}
       </div>
       {override?.caption && (
-        <div className="absolute left-9 top-6 max-w-[280px] whitespace-nowrap rounded-full bg-ivory px-4 py-2 text-sm font-medium text-emerald">
+        <div className="absolute left-9 top-3 max-w-[280px] whitespace-nowrap rounded-full border border-line bg-paper px-4 py-2 text-sm font-medium text-ink">
           {override.caption}
         </div>
       )}

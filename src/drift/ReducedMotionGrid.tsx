@@ -15,10 +15,9 @@ export function ReducedMotionGrid({ cards }: { cards: DriftCard[] }) {
         <section key={s.id} aria-labelledby={`still-${s.id}`} className="border-t border-line py-12 first:border-t-0">
           <div className="grid items-end gap-6 md:grid-cols-2">
             <div>
-              <h2 id={`still-${s.id}`} className="t-hero m-0">
+              <h2 id={`still-${s.id}`} className="t-section m-0">
                 {s.label}
               </h2>
-              <p className="mb-0 mt-3 text-lg text-ink-2">{s.blurb}</p>
             </div>
             <div className="md:justify-self-end">
               <ButtonLink to={s.path}>Open {s.label}</ButtonLink>
@@ -29,8 +28,8 @@ export function ReducedMotionGrid({ cards }: { cards: DriftCard[] }) {
               .filter((c) => c.section === s.id)
               .map((c) => (
                 <li key={c.id}>
-                  <Link to={c.href} className="block" data-cursor="view" data-cursor-label="Open">
-                    <MediaView media={{ ...c.media, animated: false }} res={420} aspect={0.8} />
+                  <Link to={c.href} className="block">
+                    <MediaView media={c.media} res={420} aspect={0.8} />
                     <p className="mb-0 mt-3 text-base font-medium">{c.title}</p>
                   </Link>
                 </li>

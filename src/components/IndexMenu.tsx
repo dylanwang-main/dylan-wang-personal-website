@@ -77,7 +77,7 @@ export function IndexMenu() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="on-emerald fixed inset-0 z-[80] overflow-y-auto"
+          className="fixed inset-0 bg-paper z-[80] overflow-y-auto"
           onWheel={(e) => e.stopPropagation()}
         >
           <div className="wrap flex min-h-full flex-col pb-10">
@@ -88,7 +88,7 @@ export function IndexMenu() {
               <button
                 type="button"
                 onClick={() => indexMenu.close()}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/50 px-5 text-base font-medium transition-colors hover:bg-ink hover:text-paper"
+                className="inline-flex min-h-11 items-center gap-2 text-base font-medium"
               >
                 <X size={18} aria-hidden="true" />
                 Close
@@ -100,16 +100,15 @@ export function IndexMenu() {
                 {SECTIONS.map((s, i) => {
                   const here = path.startsWith(s.path);
                   return (
-                    <li key={s.id} className="border-t border-line last:border-b">
+                    <li key={s.id}>
                       <Link
                         ref={i === 0 ? firstLink : undefined}
                         to={s.path}
                         onClick={() => indexMenu.close()}
                         aria-current={here ? 'page' : undefined}
-                        className="group grid items-center gap-x-12 gap-y-1 py-3 md:grid-cols-2"
+                        className="group inline-block py-1.5"
                       >
-                        <span className={`t-section transition-colors group-hover:text-orange ${here ? 'text-orange' : ''}`}>{s.label}</span>
-                        <span className="text-base text-ink-2">{s.blurb}</span>
+                        <span className={`t-hero transition-colors ${here ? 'text-ink' : 'text-ink-3 group-hover:text-ink'}`}>{s.label}</span>
                       </Link>
                     </li>
                   );

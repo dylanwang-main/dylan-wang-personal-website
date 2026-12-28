@@ -8,9 +8,9 @@ import { formatDate, usePageMeta } from '../lib/hooks';
 import { ReactNode } from 'react';
 
 const SWATCHES = [
-  { name: 'Deep Emerald', hex: '#004D35', use: 'Leads. Backgrounds, cards, the home page.', cls: 'bg-emerald text-ivory' },
-  { name: 'Warm Ivory', hex: '#F5F2E9', use: 'Supports. Reading pages and text on green.', cls: 'border border-line bg-ivory text-emerald' },
-  { name: 'Burnt Orange', hex: '#E8793B', use: 'Accents. Buttons and a few small details.', cls: 'bg-orange text-orange-ink' },
+  { name: 'Deep Emerald', hex: '#004D35', use: 'Leads. Type, buttons, and images.', cls: 'bg-emerald text-ivory' },
+  { name: 'Warm Ivory', hex: '#F5F2E9', use: 'The background, everywhere.', cls: 'border border-line bg-ivory text-emerald' },
+  { name: 'Burnt Orange', hex: '#E8793B', use: 'A small accent, used rarely.', cls: 'bg-orange text-orange-ink' },
 ];
 
 const STACK = [
@@ -47,10 +47,10 @@ export function ColophonPage() {
   usePageMeta('How it’s made', 'How this site is made.');
   return (
     <>
-      <PageHeading title="How it’s made" intro={<p className="m-0">The colors, the type, the tools, and who this site borrows from.</p>} />
+      <PageHeading title="How it’s made" />
       <div className="wrap mt-6 md:mt-12">
         <Row title="Color">
-          <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-[6fr_3fr_2fr]">
+          <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-[4fr_5fr_2fr]">
             {SWATCHES.map((s) => (
               <li key={s.hex} className={`flex min-h-56 flex-col justify-between rounded-card p-6 ${s.cls}`}>
                 <span className="t-label">{s.hex}</span>
@@ -106,7 +106,7 @@ export function ChangelogPage() {
   usePageMeta('Changelog', 'Every meaningful change to this site.');
   return (
     <>
-      <PageHeading title="Changelog" intro={<p className="m-0">Every meaningful change to this site, newest first.</p>} />
+      <PageHeading title="Changelog" />
       <ol className="wrap mb-0 mt-6 list-none md:mt-12">
         {CHANGELOG.map((c) => (
           <li key={c.version} className="grid gap-4 border-t border-line py-12 first:border-t-0 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-12">
@@ -144,11 +144,6 @@ export function NotFound() {
             </ButtonLink>
           </div>
         </>
-      }
-      aside={
-        <div className="w-full max-w-[320px] md:justify-self-end">
-          <MediaView media={{ alt: 'Placeholder art: waves', motif: 'waves', tone: 'orange', animated: true }} res={600} />
-        </div>
       }
     />
   );

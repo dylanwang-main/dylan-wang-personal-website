@@ -280,8 +280,6 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
         <div
           ref={wheelRef}
           data-no-drift-scroll="true"
-          data-cursor="view"
-          data-cursor-label="Turn"
           onWheel={handleWheel}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -295,7 +293,7 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
             className="h-full w-full"
             style={{ transform: `rotate(${displayAngle * (180 / Math.PI)}deg)`, transformOrigin: 'center center' }}
           >
-            <circle cx={R} cy={R} r={R - 1} fill="#003726" stroke="#2B6B55" strokeWidth="1" />
+            <circle cx={R} cy={R} r={R - 1} fill="#F5F2E9" stroke="#C9C9B8" strokeWidth="1" />
 
             {/* A small notch between sections */}
             {SECTIONS.map((s, i) => {
@@ -303,12 +301,12 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
               return (
                 <line
                   key={`d${s.id}`}
-                  x1={R + (R - 28) * Math.cos(a)}
-                  y1={R + (R - 28) * Math.sin(a)}
-                  x2={R + (R - 10) * Math.cos(a)}
-                  y2={R + (R - 10) * Math.sin(a)}
-                  stroke="#A9C2B5"
-                  strokeWidth="1.5"
+                  x1={R + (R - 14) * Math.cos(a)}
+                  y1={R + (R - 14) * Math.sin(a)}
+                  x2={R + (R - 1) * Math.cos(a)}
+                  y2={R + (R - 1) * Math.sin(a)}
+                  stroke="#A9B3A3"
+                  strokeWidth="1"
                 />
               );
             })}
@@ -340,8 +338,8 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
                     style={{
                       fontFamily: 'Anton, Impact, sans-serif',
                       textTransform: 'uppercase',
-                      fontSize: isTop ? (isMobile ? 27 : 36) : isMobile ? 18 : 24,
-                      fill: isTop ? '#F5F2E9' : '#A9C2B5',
+                      fontSize: isTop ? (isMobile ? 22 : 28) : isMobile ? 15 : 18,
+                      fill: isTop ? '#004D35' : '#8D9A8C',
                       opacity: 1,
                       transition: 'font-size .2s, fill .2s',
                       transform: pulsingIndex === idx ? 'scale(1.06)' : 'scale(1)',
@@ -356,7 +354,7 @@ export function SectionWheel({ activeSection, onSelectSection, onOpenSection, co
             })}
 
           </svg>
-          <span className="pointer-events-none absolute left-1/2 top-3 h-1.5 w-8 -translate-x-1/2 rounded-full bg-orange" />
+          <span className="pointer-events-none absolute left-1/2 -top-[3px] h-[7px] w-[7px] -translate-x-1/2 rounded-full bg-orange" />
         </div>
       </div>
     </>

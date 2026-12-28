@@ -1,6 +1,6 @@
 # dylan-wang-personal-website
 
-The personal one. Not the résumé. Giant section names you fly through in 3D, cards floating in front of them, a wheel at the bottom edge for a menu, and pages for Work, Content, Lab, Archive, About, and Now.
+The personal one. Not the résumé. Pictures floating in 3D on cream, a wheel at the bottom edge for a menu, and pages for Work, Content, Lab, Archive, About, and Now.
 
 ## Run it
 
@@ -32,7 +32,7 @@ Anything marked `draft: true` (and every "Fill in:" prompt) shows a dashed orang
 
 ### Real photos and clips
 
-Every card shows a generated poster about its topic until you give it a real file. Drop files in `public/media/` and set `src` on the media object. See `public/media/README.md`.
+Every card shows a quiet abstract placeholder until you give it a real file. Drop files in `public/media/` and set `src` on the media object. See `public/media/README.md`.
 
 ### Add something to the drift
 
@@ -50,7 +50,7 @@ Set `inDrift: true` on a Work, Content, or Lab entry. It shows up in that sectio
 
 ## Brand
 
-Colors, fonts, and type sizes live at the top of `src/index.css`. Placeholder art and the 3D scene are drawn on canvas, so their colors are in `src/lib/art.ts` and `src/drift/`. Wrap anything in `on-emerald` to flip it to ivory text on green.
+Colors, fonts, and type sizes live at the top of `src/index.css`. Placeholder art and the 3D scene are drawn on canvas, so their colors are in `src/lib/art.ts` and `src/drift/`. Cream is the background, emerald leads, orange is a rare accent. Favor pictures over text.
 
 ## Deploy (Vercel)
 

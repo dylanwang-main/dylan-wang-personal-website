@@ -4,7 +4,7 @@
 
 /* ==========================================================================
    Brand tokens (design system V1.0). Change them here and the whole site follows.
-   Emerald leads, ivory supports, orange is for buttons and small accents.
+   Cream background, emerald in the lead, orange only for small accents.
    ========================================================================== */
 @theme {
   --color-emerald: #004D35;
@@ -14,29 +14,18 @@
   --color-orange: #E8793B;
   --color-orange-ink: #00251A; /* text on orange: dark, for contrast */
 
-  /* Roles. These flip inside .on-emerald, so components work on both grounds. */
+  /* Roles */
   --color-paper: #F5F2E9;
   --color-paper-2: #EBE7DA;
-  --color-ink: #00301F;
+  --color-ink: #003826;
   --color-ink-2: #33524A;
   --color-ink-3: #55695F;
-  --color-line: #D5D0C0;
+  --color-line: #DAD6C8;
 
   --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   --radius-card: 12px;
-}
-
-.on-emerald {
-  --color-paper: #004D35;
-  --color-paper-2: #0A5F44;
-  --color-ink: #F5F2E9;
-  --color-ink-2: #D2DDD0;
-  --color-ink-3: #A9C2B5;
-  --color-line: #2B6B55;
-  background-color: var(--color-paper);
-  color: var(--color-ink);
 }
 
 /* Type scale: Anton 80 / 48, Geist 24 semibold / 16 / 12 medium */
@@ -102,8 +91,8 @@
   }
 
   ::selection {
-    background: var(--color-orange);
-    color: var(--color-orange-ink);
+    background: var(--color-emerald);
+    color: var(--color-ivory);
   }
 
   a {
@@ -112,7 +101,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-orange);
+    outline: 2px solid var(--color-emerald);
     outline-offset: 3px;
   }
 }

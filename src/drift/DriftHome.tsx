@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SECTIONS } from '../content/site';
 import type { SectionId } from '../content/types';
-import { useDisplayFont } from '../lib/fonts';
 import { useIsNarrow, useIsTouch, usePageMeta, useReducedMotion } from '../lib/hooks';
 import { navigate } from '../router';
 import { buildDriftCards } from './cards';
@@ -23,7 +22,6 @@ export default function DriftHome() {
   const reduced = useReducedMotion();
   const isTouch = useIsTouch();
   const narrow = useIsNarrow();
-  const fontReady = useDisplayFont();
   const cards = useMemo(() => buildDriftCards(), []);
   const [config, setConfig] = useState(DRIFT_CONFIG);
   // Remember which room you were in, so "back" from a page lands you there again
@@ -73,7 +71,7 @@ export default function DriftHome() {
 
   if (reduced) {
     return (
-      <div className="on-emerald relative min-h-screen">
+      <div className="relative min-h-screen bg-paper">
         <HomeHUD showHint={false} isTouch={isTouch} />
         <ReducedMotionGrid cards={cards} />
       </div>
@@ -81,8 +79,7 @@ export default function DriftHome() {
   }
 
   return (
-    <div className="relative on-emerald h-[100dvh] w-full overflow-hidden">
-      {fontReady && (
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-paper">
       <PhotoDriftCanvas
         cards={cards}
         activeSection={active}
@@ -93,7 +90,6 @@ export default function DriftHome() {
         isTouch={isTouch}
         onInteract={onInteract}
       />
-      )}
       <HomeHUD section={SECTIONS.find((s) => s.id === active)} showHint={hint} isTouch={isTouch} />
       <SectionWheel activeSection={active} onSelectSection={onWheelSelect} onOpenSection={onOpen} config={config} isMobile={narrow} />
       {showTuner() && <FeelTuner config={config} onChange={setConfig} />}

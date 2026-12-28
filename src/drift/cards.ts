@@ -56,7 +56,7 @@ export function buildDriftCards(): DriftCard[] {
       title: 'Captain, coach, mentor',
       section: 'about',
       href: '/about',
-      media: { alt: 'About: tennis', motif: 'court', tone: 'orange', aspect: 0.8 },
+      media: { alt: 'About: tennis', motif: 'court', tone: 'emerald', aspect: 0.8 },
     },
     {
       id: 'about-door',
@@ -70,14 +70,14 @@ export function buildDriftCards(): DriftCard[] {
       title: 'Learning San Diego by trolley',
       section: 'now',
       href: '/now',
-      media: { alt: 'Now: trolley', motif: 'trolley', tone: 'orange', aspect: 0.8, animated: true },
+      media: { alt: 'Now: trolley', motif: 'trolley', tone: 'emerald', aspect: 0.8 },
     },
     {
       id: 'now-sun',
       title: 'What I’m doing now',
       section: 'now',
       href: '/now',
-      media: { alt: 'Now: sunset', motif: 'sun', tone: 'ivory', aspect: 0.8, animated: true },
+      media: { alt: 'Now: sunset', motif: 'sun', tone: 'ivory', aspect: 0.8 },
     },
   ];
   return cards;
@@ -108,10 +108,10 @@ export function layoutCards(cards: DriftCard[], cfg: DriftConfig, viewportAspect
   const rnd = mulberry32(20261115);
   const narrow = viewportAspect < 1;
   const sx = narrow ? 1.75 : cfg.spreadX * Math.min(1.15, viewportAspect / 1.75);
-  const sy = narrow ? cfg.spreadY * 0.65 : cfg.spreadY;
-  // On phones the blurb and button sit above the wheel, so the whole field moves up
-  const lift = narrow ? 1.5 : 0.25;
-  const sizeScale = narrow ? 0.52 : 1;
+  const sy = narrow ? cfg.spreadY * 0.95 : cfg.spreadY;
+  // Lift the field so it clears the wheel
+  const lift = narrow ? 0.9 : 0.7;
+  const sizeScale = narrow ? 0.5 : 1;
   const placed: PlacedCard[] = [];
 
   SECTIONS.forEach((section, si) => {
@@ -131,19 +131,16 @@ export function layoutCards(cards: DriftCard[], cfg: DriftConfig, viewportAspect
         // keep clear of the wheel (bottom center) and the very middle on the first card
         if (y < -sy * 0.45 && Math.abs(x) < sx * 0.45) score -= 0.8;
         if (Math.abs(x) < sx * 0.2 && Math.abs(y) < sy * 0.25) score -= 0.25;
-        // and the bottom left, where the blurb and button live
-        if (y < -sy * 0.35 && x < -sx * 0.5) score -= 1;
-        // and the top left, where the name and intro sit
-        if (y > sy * 0.3 && x < -sx * 0.45) score -= 1;
         if (y > sy * 0.8) score -= 0.4;
+        // and the top left, where the name sits
+        if (y > sy * 0.4 && x < -sx * 0.5) score -= 1;
         if (score > best.score) best = { x, y, score };
       }
       const z = center + cfg.bandDepth / 2 - (gi / Math.max(1, group.length - 1 || 1)) * cfg.bandDepth + (rnd() - 0.5) * 1.5;
       inBand.push({ x: best.x, y: best.y, z });
 
-      const strong = rnd() < 0.25;
-      const deg = (strong ? 8 + rnd() * (cfg.tiltStrongMax - 8) : 2 + rnd() * (cfg.tiltSubtleMax - 2)) * (rnd() < 0.5 ? -1 : 1);
-      const xy = (3.5 * Math.PI) / 180;
+      const deg = rnd() * cfg.tiltSubtleMax * (rnd() < 0.5 ? -1 : 1);
+      const xy = (2 * Math.PI) / 180;
       const width = cfg.cardBaseWidth * sizeScale * (1 + (rnd() * 2 - 1) * cfg.cardSizeJitter);
       const aspect = card.media.aspect ?? 0.8;
 

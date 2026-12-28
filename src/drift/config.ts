@@ -19,32 +19,31 @@ export const DRIFT_CONFIG = {
 
   // --- ROOMS (depth bands) ---
   bandSpacing: 16, // Distance between rooms
-  bandDepth: 8, // How deep each room is
-  spreadX: 8.6, // Half-width of the field (scaled down on narrow screens)
-  spreadY: 3.4, // Half-height of the field
+  bandDepth: 9, // How deep each room is
+  spreadX: 8.2, // Half-width of the field (scaled down on narrow screens)
+  spreadY: 3.1, // Half-height of the field
 
   // --- PARALLAX ---
-  parallaxX: 1.8,
-  parallaxY: 1.1,
+  parallaxX: 1.3,
+  parallaxY: 0.8,
   parallaxDamping: 2.6,
 
   // --- IDLE FLOAT ---
-  idleSpeed: 0.9,
-  idleAmpY: 0.26,
-  idleAmpX: 0.12,
-  idleTilt: 0.04,
+  idleSpeed: 0.55,
+  idleAmpY: 0.12,
+  idleAmpX: 0.05,
+  idleTilt: 0.008,
 
   // --- CARDS ---
-  cardBaseWidth: 2.9,
-  cardSizeJitter: 0.28, // 0.28 = sizes vary ±28%
-  tiltSubtleMax: 6, // degrees, most cards
-  tiltStrongMax: 13, // degrees, about 1 in 4 cards
+  cardBaseWidth: 3.0,
+  cardSizeJitter: 0.3, // 0.3 = sizes vary ±30%
+  tiltSubtleMax: 2.5, // degrees. Low, so it stays calm
   tiltVariance: 1.0,
-  hoverScale: 1.08,
-  inactiveOpacity: 0, // Cards outside the active room (0 = hidden until you fly in)
+  hoverScale: 1.04,
+  inactiveOpacity: 1, // Cards further in. Distance fades them into the cream
 
   // --- INTRO ---
-  introHoldSec: 0.4, // The section name shows alone first
+  introHoldSec: 0.4, // A beat of empty cream first
   introFadeSec: 1.1,
   introStaggerSec: 0.6,
 
