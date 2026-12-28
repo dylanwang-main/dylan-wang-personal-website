@@ -53,9 +53,9 @@ export const SECTIONS: SectionDef[] = [
     blurb: 'Videos and photos, grouped by what they say about me, not by views.',
   },
   {
-    id: 'lab',
-    label: 'Lab',
-    path: '/lab',
+    id: 'projects',
+    label: 'Projects',
+    path: '/projects',
     blurb: 'Half-built projects and experiments. Some will ship. Some will not.',
   },
   {

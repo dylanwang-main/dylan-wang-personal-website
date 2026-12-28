@@ -1,14 +1,14 @@
 /**
- * LAB: in-progress stuff, with honest growth stages.
+ * PROJECTS: in-progress stuff, with honest growth stages.
  *   seedling  = just an idea or a first sketch
  *   growing   = actively working on it
  *   evergreen = done enough that I use it every day
  *   paused    = parked, maybe coming back
  * Update `updated` and add a line to `notes` whenever something moves.
  */
-import { LabItem } from './types';
+import { ProjectItem } from './types';
 
-export const LAB: LabItem[] = [
+export const PROJECTS: ProjectItem[] = [
   {
     slug: 'this-website',
     title: 'This website',
@@ -147,7 +147,7 @@ export const LAB: LabItem[] = [
   },
 ];
 
-export const STAGE_LABEL: Record<LabItem['stage'], string> = {
+export const STAGE_LABEL: Record<ProjectItem['stage'], string> = {
   seedling: 'Seedling',
   growing: 'Growing',
   evergreen: 'Evergreen',

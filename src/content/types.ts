@@ -56,7 +56,7 @@ export type Block =
   | { type: 'media'; media: Media[] }
   | { type: 'note'; text: string };
 
-export type SectionId = 'work' | 'content' | 'lab' | 'archive' | 'about' | 'now';
+export type SectionId = 'work' | 'content' | 'projects' | 'archive' | 'about' | 'now';
 
 export interface WorkItem {
   slug: string;
@@ -94,7 +94,7 @@ export interface ContentItem {
 /** Maggie Appleton style growth stages */
 export type Stage = 'seedling' | 'growing' | 'evergreen' | 'paused';
 
-export interface LabItem {
+export interface ProjectItem {
   slug: string;
   title: string;
   stage: Stage;

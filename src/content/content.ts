@@ -94,9 +94,9 @@ export const CONTENT: ContentItem[] = [
       },
       {
         type: 'p',
-        text: 'The data side of this lives in the Lab, where I write up what I am finding. Short version so far: getting people to watch is one problem, getting them to tap my profile after is a different one.',
+        text: 'The data side of this lives in Projects, where I write up what I am finding. Short version so far: getting people to watch is one problem, getting them to tap my profile after is a different one.',
       },
-      { type: 'note', text: 'See the write-up: Lab, Hook tracker' },
+      { type: 'note', text: 'See the write-up: Projects, Hook tracker' },
     ],
   },
   {
