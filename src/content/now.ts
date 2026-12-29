@@ -29,7 +29,7 @@ export const NOW = {
     },
     {
       label: 'Building',
-      text: 'This website. You are looking at version 0.9.',
+      text: 'This website. You are looking at version 0.9.1.',
     },
     {
       label: 'Helping',

@@ -7,6 +7,12 @@ import { ChangelogEntry } from './types';
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-28',
+    version: '0.9.1',
+    title: 'A logo, for now',
+    notes: ['The name has a photo tucked in the middle, like a still from the intro.'],
+  },
+  {
+    date: '2026-12-28',
     version: '0.9',
     title: 'An entrance',
     notes: [
