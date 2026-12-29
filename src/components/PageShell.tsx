@@ -8,6 +8,7 @@ import { ReactNode, useState } from 'react';
 import { SECTIONS, site } from '../content/site';
 import { Link } from '../router';
 import { indexMenu } from './IndexMenu';
+import { Logo } from './Logo';
 import { Rise } from './Rise';
 
 export function MenuButton({ className = '' }: { className?: string }) {
@@ -40,7 +41,7 @@ export function SiteHeader({ path }: { path: string }) {
     >
       <div className="wrap flex h-[72px] items-center justify-between">
         <Link to="/" className="inline-flex min-h-11 items-center font-display text-2xl uppercase leading-none" aria-label={`${site.name}, home`}>
-          {site.name}
+          <Logo />
         </Link>
         <nav aria-label="Sections" className="hidden md:block">
           <ul className="m-0 flex list-none gap-7 p-0">

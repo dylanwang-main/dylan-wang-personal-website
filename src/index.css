@@ -320,6 +320,20 @@ a.link-dw:hover {
   }
 }
 
+/* The photo in the logo. It straightens up when you point at it. */
+.logo-photo {
+  width: 0.54em;
+  height: 0.75em;
+  margin: 0 0.11em;
+  border-radius: 0.035em;
+  background: var(--color-orange);
+  transform: rotate(7deg);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+:is(a, button):is(:hover, :focus-visible) .logo-photo {
+  transform: none;
+}
+
 /* Fast lane: the room is dark, so the name and menu turn ivory */
 .drift-ui :is(a, button) {
   transition: color 0.5s;
